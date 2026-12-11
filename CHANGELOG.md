@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.4.0 — Unreleased
+## 0.4.0 — 2026-12-11 (Pre-release)
 
 - Rename the source project and Windows Cargo package to `hexa`.
 - Add English, Simplified Chinese and Japanese UI catalogs, persistent language selection and English fallback on both clients.
