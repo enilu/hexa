@@ -7,7 +7,7 @@ on:
       - 'scripts/build_site.py'
       - 'scripts/check_site.py'
       - 'CHANGELOG.md'
-      - 'docs/assets/windows-en.png'
+      - 'docs/assets/windows-*.png'
       - '.github/workflows/pages.yml'
   pull_request:
     paths:
@@ -15,7 +15,7 @@ on:
       - 'scripts/build_site.py'
       - 'scripts/check_site.py'
       - 'CHANGELOG.md'
-      - 'docs/assets/windows-en.png'
+      - 'docs/assets/windows-*.png'
       - '.github/workflows/pages.yml'
   release:
     types: [published, edited]

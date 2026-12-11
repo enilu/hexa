@@ -2,6 +2,7 @@
 from pathlib import Path
 from datetime import datetime
 from html import escape
+from html import unescape
 from string import Template
 import argparse
 import json
@@ -12,6 +13,53 @@ ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / 'website'
 SITE_URL = 'https://hexa.microapp.store/'
 REPOSITORY = 'https://github.com/enilu/hexa'
+LANGUAGES = {'en': ('', 'English', 'EN'), 'zh-CN': ('zh-CN/', '简体中文', '中文'), 'ja': ('ja/', '日本語', 'JA')}
+
+
+def load_catalogs():
+    catalogs = {lang: json.loads((SOURCE / 'locales' / f'{lang}.json').read_text(encoding='utf-8')) for lang in LANGUAGES}
+    for lang, catalog in catalogs.items():
+        if catalog.keys() != catalogs['en'].keys():
+            raise ValueError(f'Incomplete website catalog: {lang}')
+        for key, value in catalog.items():
+            if not value.strip() or re.findall(r'\$\w+', key) != re.findall(r'\$\w+', value):
+                raise ValueError(f'Invalid translation/placeholders: {lang}: {key}')
+    return catalogs
+
+
+CATALOGS = load_catalogs()
+
+
+def tr(value, language):
+    return CATALOGS[language][value]
+
+
+def translate_html(source, language):
+    """Translate source text/accessible labels before expanding trusted template values."""
+    def replace(match):
+        value = match.group(1)
+        text = unescape(value.strip())
+        if text in CATALOGS[language]:
+            translated = escape(tr(text, language), quote=True)
+            return match.group(0).replace(value, value.replace(value.strip(), translated), 1)
+        return match.group(0)
+    source = re.sub(r'>([^<>]+)<', replace, source)
+    return re.sub(r'(?:alt|aria-label)="([^"]+)"', replace, source)
+
+
+def language_context(language, route):
+    prefix, label, code = LANGUAGES[language]
+    links, alternates = [], []
+    for lang, (other_prefix, other_label, _) in LANGUAGES.items():
+        url = '/' + other_prefix + route
+        current = ' aria-current="true"' if lang == language else ''
+        links.append(f'<a href="{url}" lang="{lang}" hreflang="{lang}"{current}>{other_label}</a>')
+        alternates.append(f'<link rel="alternate" hreflang="{lang}" href="{SITE_URL}{other_prefix}{route}">')
+    alternates.append(f'<link rel="alternate" hreflang="x-default" href="{SITE_URL}{route}">')
+    return dict(language=language, language_name=label, language_code=code, og_locale={'en': 'en_US', 'zh-CN': 'zh_CN', 'ja': 'ja_JP'}[language],
+                language_label=tr('Language', language), language_links=''.join(links),
+                alternates='\n  '.join(alternates),
+                language_icon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 5h12M7 2v3m-2 3 6 6M4 14l6-6 2-3m2 17 5-12 5 12m-8-4h6"/></svg>')
 
 PATHS = {
     'shield': '<path d="m12 3-8 3v6c0 5 8 9 8 9s8-4 8-9V6l-8-3Z"/><path d="m8 12 3 3 5-6"/>',
@@ -62,8 +110,12 @@ def asset(release, name):
     return item
 
 
-def date_label(value):
+def date_label(value, language='en'):
     parsed = datetime.fromisoformat(value.replace('Z', '+00:00'))
+    if language == 'zh-CN':
+        return f'{parsed.year}年{parsed.month}月{parsed.day}日'
+    if language == 'ja':
+        return f'{parsed.year}年{parsed.month}月{parsed.day}日'
     return f'{parsed:%B} {parsed.day}, {parsed.year}'
 
 
@@ -71,7 +123,7 @@ def inline(value):
     return re.sub(r'`([^`]+)`', r'<code>\1</code>', escape(value))
 
 
-def changelog(releases):
+def changelog(releases, language):
     text = (ROOT / 'CHANGELOG.md').read_text(encoding='utf-8')
     output = []
     titles = {'0.4.0': 'A new name. A wider welcome.', '0.3.0': 'Meet Hexa.',
@@ -84,14 +136,14 @@ def changelog(releases):
         version = match.group(1)
         released = releases.get(version)
         if released:
-            when = date_label(released['published_at'])
-            badge = '<span class="tag tag-preview">Preview</span>' if released['prerelease'] else '<span class="tag tag-preview">Release</span>'
-            link = f'<a class="text-link" href="{escape(released["html_url"], quote=True)}">Release notes on GitHub</a>'
+            when = date_label(released['published_at'], language)
+            badge = '<span class="tag tag-preview">' + tr('Preview' if released['prerelease'] else 'Release', language) + '</span>'
+            link = f'<a class="text-link" href="{escape(released["html_url"], quote=True)}">{tr("Release notes on GitHub", language)}</a>'
         else:
-            when = 'Earlier development'
+            when = tr('Earlier development', language)
             badge = link = ''
-        bullets = ''.join(f'<li>{inline(line[2:])}</li>' for line in body.splitlines() if line.startswith('- '))
-        title = escape(titles.get(version, 'What changed.'))
+        bullets = ''.join(f'<li>{inline(tr(line[2:], language))}</li>' for line in body.splitlines() if line.startswith('- '))
+        title = escape(tr(titles.get(version, 'What changed.'), language))
         output.append(f'<article class="change-entry" id="v{version}"><div class="change-meta"><h2>v{version}</h2>{badge}<span class="change-date">{escape(when)}</span></div><div class="change-description"><h3>{title}</h3><ul>{bullets}</ul>{link}</div></article>')
     if not output:
         raise ValueError('No changelog entries found')
@@ -107,16 +159,33 @@ def build(output, release_path):
     windows = asset(release, f'Hexa-Setup-{version}-x64.exe')
     android = asset(release, f'Hexa-Android-{version}.apk')
     checksums = asset(release, 'SHA256SUMS.txt')
+    for language in LANGUAGES:
+        build_language(output, release, releases, windows, android, checksums, language)
+    assets = output / 'assets'
+    assets.mkdir(parents=True, exist_ok=True)
+    for path in (SOURCE / 'static').iterdir():
+        if path.is_file():
+            shutil.copy2(path, assets / path.name)
+    for language in LANGUAGES:
+        shutil.copy2(ROOT / f'docs/assets/windows-{language}.png', assets / f'windows-{language}.png')
+    shutil.copy2(ROOT / 'docs/assets/windows-en.png', assets / 'windows.png')
+    (output / '.nojekyll').write_text('', encoding='utf-8')
+    print(f'Built nine localized pages and three 404 pages for {release["tag_name"]}: {output}')
+
+
+def build_language(output, release, releases, windows, android, checksums, language):
+    version = release['tag_name'].removeprefix('v')
+    prefix = LANGUAGES[language][0]
     context = {f'{name}_icon': icon(name) for name in PATHS}
-    context.update(version=escape(version), release_status='Preview release' if release['prerelease'] else 'Stable release',
-                   release_date=date_label(release['published_at']), release_url=escape(release['html_url'], quote=True),
-                   checksums_url=escape(checksums['browser_download_url'], quote=True), changes=changelog(releases))
+    context.update(version=escape(version), release_status=tr('Preview release' if release['prerelease'] else 'Stable release', language),
+                   release_date=date_label(release['published_at'], language), release_url=escape(release['html_url'], quote=True),
+                   checksums_url=escape(checksums['browser_download_url'], quote=True), changes=changelog(releases, language))
     for platform, item in [('windows', windows), ('android', android)]:
         context.update({f'{platform}_url': escape(item['browser_download_url'], quote=True),
                         f'{platform}_name': escape(item['name']), f'{platform}_size': f'{item["size"] / 1048576:.2f} MiB',
                         f'{platform}_sha256': item['digest'].removeprefix('sha256:')})
-    context['release_maturity_note'] = 'This is a preview release with limited physical-device testing. ' if release['prerelease'] else ''
-    layout = Template((SOURCE / 'layout.html').read_text(encoding='utf-8'))
+    context['release_maturity_note'] = tr('This is a preview release with limited physical-device testing. ', language) if release['prerelease'] else ''
+    layout = Template(translate_html((SOURCE / 'layout.html').read_text(encoding='utf-8'), language))
     routes = [('home', '', 'Hexa — Your passwords. Only on your devices.', 'A small, fully offline password vault for Windows and Android. No account, no cloud, no subscription.'),
               ('changelog', 'changelog/', 'Changelog — Hexa', 'Follow Hexa\'s release history: new features, native apps and multilingual improvements.'),
               ('download', 'download/', 'Download — Hexa', 'Download Hexa for Windows and Android. Signed Android APK, Windows installer and verified SHA-256 checksums.')]
@@ -125,25 +194,19 @@ def build(output, release_path):
         links = []
         for nav_name, nav_route, label in [('home', '', 'Home'), ('changelog', 'changelog/', 'Changelog'), ('download', 'download/', 'Download')]:
             current = ' aria-current="page"' if nav_name == name else ''
-            links.append(f'<a href="{base}{nav_route}"{current}>{label}</a>')
-        content = Template((SOURCE / f'{name}.html').read_text(encoding='utf-8')).substitute(context)
-        rendered = layout.substitute(context, title=escape(title), description=escape(description, quote=True),
-                                     canonical=SITE_URL + route, base=base, baseassets=base + 'assets',
+            links.append(f'<a href="{base}{nav_route}"{current}>{tr(label, language)}</a>')
+        localized = language_context(language, route)
+        content = Template(translate_html((SOURCE / f'{name}.html').read_text(encoding='utf-8'), language)).substitute(context, **localized)
+        rendered = layout.substitute(context, **localized, title=escape(tr(title, language)), description=escape(tr(description, language), quote=True),
+                                     canonical=SITE_URL + prefix + route, base=base, baseassets='/assets',
                                      navigation=''.join(links), content=content)
-        destination = output / route / 'index.html'
+        destination = output / prefix / route / 'index.html'
         destination.parent.mkdir(parents=True, exist_ok=True)
         destination.write_text(rendered, encoding='utf-8')
-    assets = output / 'assets'
-    assets.mkdir(parents=True, exist_ok=True)
-    for path in (SOURCE / 'static').iterdir():
-        if path.is_file():
-            shutil.copy2(path, assets / path.name)
-    shutil.copy2(ROOT / 'docs/assets/windows-en.png', assets / 'windows.png')
-    (output / '.nojekyll').write_text('', encoding='utf-8')
-    not_found = '<section class="page-hero container"><p class="eyebrow">A wrong turn</p><h1>Nothing tucked away here.</h1><p>This page could not be found.</p><a class="button button-primary" href="/">Back to Hexa</a></section>'
-    (output / '404.html').write_text(layout.substitute(context, title='Page not found — Hexa', description='Return to Hexa.',
-        canonical=SITE_URL, base='/', baseassets='/assets', navigation='<a href="/">Home</a><a href="/changelog/">Changelog</a><a href="/download/">Download</a>', content=not_found), encoding='utf-8')
-    print(f'Built three English pages for {release["tag_name"]}: {output}')
+    not_found = translate_html('<section class="page-hero container"><p class="eyebrow">A wrong turn</p><h1>Nothing tucked away here.</h1><p>This page could not be found.</p><a class="button button-primary" href="/' + prefix + '">Back to Hexa</a></section>', language)
+    navigation = ''.join(f'<a href="/{prefix}{route}">{tr(label, language)}</a>' for route, label in [('', 'Home'), ('changelog/', 'Changelog'), ('download/', 'Download')])
+    (output / prefix / '404.html').write_text(layout.substitute(context, **language_context(language, '404.html'), title=tr('Page not found — Hexa', language), description=tr('Return to Hexa.', language),
+        canonical=SITE_URL + prefix, base='/' + prefix, baseassets='/assets', navigation=navigation, content=not_found), encoding='utf-8')
 
 
 def main():

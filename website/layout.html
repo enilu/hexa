@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="$language">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -12,9 +12,11 @@
   <meta property="og:title" content="$title">
   <meta property="og:description" content="$description">
   <meta property="og:url" content="$canonical">
-  <meta property="og:image" content="https://hexa.microapp.store/assets/windows.png">
+  <meta property="og:image" content="https://hexa.microapp.store/assets/windows-$language.png">
+  <meta property="og:locale" content="$og_locale">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="canonical" href="$canonical">
+  $alternates
   <link rel="icon" type="image/svg+xml" href="$baseassets/logo.svg">
   <link rel="stylesheet" href="$baseassets/style.css">
   <title>$title</title>
@@ -24,7 +26,11 @@
   <header class="site-header">
     <div class="container header-inner">
       <a class="brand" href="$base" aria-label="Hexa home"><img src="$baseassets/logo.svg" width="30" height="30" alt=""><span>Hexa</span></a>
-      <nav aria-label="Main navigation">$navigation</nav>
+      <nav class="main-navigation" aria-label="Main navigation">$navigation</nav>
+      <details class="language-picker">
+        <summary aria-label="$language_label: $language_name">$language_icon<span>$language_code</span><span aria-hidden="true">⌄</span></summary>
+        <nav class="language-menu" aria-label="$language_label">$language_links</nav>
+      </details>
       <a class="github-link" href="https://github.com/enilu/hexa" aria-label="Hexa on GitHub">$github_icon<span>GitHub</span></a>
     </div>
   </header>

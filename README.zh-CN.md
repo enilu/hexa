@@ -4,7 +4,7 @@
 
 [English](README.md) · 简体中文 · [日本語](README.ja.md)
 
-[Website](https://hexa.microapp.store/) · [Download](https://hexa.microapp.store/download/) · [Changelog](https://hexa.microapp.store/changelog/)
+[Website](https://hexa.microapp.store/zh-CN/) · [Download](https://hexa.microapp.store/zh-CN/download/) · [Changelog](https://hexa.microapp.store/zh-CN/changelog/)
 
 Hexa 将密码保存在自己的设备上。无需账号，没有服务器、云同步、遥测或在线更新。Windows 使用 Rust / GPUI Kit，Android 使用 Kotlin / Jetpack Compose，两端共用 Rust 加密与存储核心。应用和构建流程不依赖 JavaScript、WebView 或 Node.js。
 
