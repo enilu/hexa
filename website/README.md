@@ -1,6 +1,6 @@
 # Hexa website
 
-Public site: https://blog.enilu.cn/hexa/
+Public site: https://hexa.microapp.store/
 
 Three English pages: Home, Changelog and Download. The source is HTML/CSS with a Python standard-library builder. There is no JavaScript, client-side API fetch, analytics, external font service or password form. This is a public product site; the native vault applications remain entirely offline.
 

@@ -51,10 +51,9 @@ def check(root):
                 continue
             assert not url.netloc, f'External protocol-relative URL: {link}'
             raw = unquote(url.path)
-            if raw.startswith('/hexa/'):
-                target = (root / raw.removeprefix('/hexa/')).resolve()
+            if raw.startswith('/'):
+                target = (root / raw.lstrip('/')).resolve()
             else:
-                assert not raw.startswith('/'), f'Broken project subpath: {link}'
                 target = (path.parent / raw).resolve() if raw else path
             assert target.is_relative_to(root), f'Link escapes published site: {link}'
             if target.is_dir(): target /= 'index.html'

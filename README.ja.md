@@ -4,7 +4,7 @@
 
 [English](README.md) · [简体中文](README.zh-CN.md) · 日本語
 
-[Website](https://blog.enilu.cn/hexa/) · [Download](https://blog.enilu.cn/hexa/download/) · [Changelog](https://blog.enilu.cn/hexa/changelog/)
+[Website](https://hexa.microapp.store/) · [Download](https://hexa.microapp.store/download/) · [Changelog](https://hexa.microapp.store/changelog/)
 
 Hexa はパスワードを自分の端末に保存します。アカウント、サーバー、クラウド同期、利用状況の送信、オンライン更新はありません。Windows は Rust / GPUI Kit、Android は Kotlin / Jetpack Compose を使用し、暗号化と保存処理を Rust の共通コアで実装しています。アプリのビルドと実行に JavaScript、WebView、Node.js は不要です。
 

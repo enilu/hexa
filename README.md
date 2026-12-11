@@ -6,7 +6,7 @@
 
 English · [简体中文](README.zh-CN.md) · [日本語](README.ja.md)
 
-[Website](https://blog.enilu.cn/hexa/) · [Download](https://blog.enilu.cn/hexa/download/) · [Changelog](https://blog.enilu.cn/hexa/changelog/)
+[Website](https://hexa.microapp.store/) · [Download](https://hexa.microapp.store/download/) · [Changelog](https://hexa.microapp.store/changelog/)
 
 Hexa keeps passwords on your own devices. No account, server, cloud sync, telemetry or online update checks. The Windows client uses Rust and GPUI Kit; Android uses Kotlin and Jetpack Compose. Both share the same Rust encryption and storage core. No JavaScript, WebView or Node.js is required to build or run the applications.
 

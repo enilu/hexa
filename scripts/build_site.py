@@ -10,7 +10,7 @@ import shutil
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / 'website'
-SITE_URL = 'https://blog.enilu.cn/hexa/'
+SITE_URL = 'https://hexa.microapp.store/'
 REPOSITORY = 'https://github.com/enilu/hexa'
 
 PATHS = {
@@ -140,9 +140,9 @@ def build(output, release_path):
             shutil.copy2(path, assets / path.name)
     shutil.copy2(ROOT / 'docs/assets/windows-en.png', assets / 'windows.png')
     (output / '.nojekyll').write_text('', encoding='utf-8')
-    not_found = '<section class="page-hero container"><p class="eyebrow">A wrong turn</p><h1>Nothing tucked away here.</h1><p>This page could not be found.</p><a class="button button-primary" href="/hexa/">Back to Hexa</a></section>'
+    not_found = '<section class="page-hero container"><p class="eyebrow">A wrong turn</p><h1>Nothing tucked away here.</h1><p>This page could not be found.</p><a class="button button-primary" href="/">Back to Hexa</a></section>'
     (output / '404.html').write_text(layout.substitute(context, title='Page not found — Hexa', description='Return to Hexa.',
-        canonical=SITE_URL, base='/hexa/', baseassets='/hexa/assets', navigation='<a href="/hexa/">Home</a><a href="/hexa/changelog/">Changelog</a><a href="/hexa/download/">Download</a>', content=not_found), encoding='utf-8')
+        canonical=SITE_URL, base='/', baseassets='/assets', navigation='<a href="/">Home</a><a href="/changelog/">Changelog</a><a href="/download/">Download</a>', content=not_found), encoding='utf-8')
     print(f'Built three English pages for {release["tag_name"]}: {output}')
 
 
