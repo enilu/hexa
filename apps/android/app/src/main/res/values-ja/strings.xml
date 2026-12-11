@@ -1,0 +1,225 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generated. Edit locales/*.json instead. -->
+<resources>
+    <string name="ui_000_hexa_blocks_network_access" formatted="false">Hexa はネットワーク接続を行いません</string>
+    <string name="ui_001_enter_master_password" formatted="false">マスターパスワードを入力</string>
+    <string name="ui_002_enter_master_password_again" formatted="false">マスターパスワードを再入力</string>
+    <string name="ui_003_current_master_password" formatted="false">現在のマスターパスワード</string>
+    <string name="ui_004_e_g_github_email_home_wi_fi" formatted="false">例：GitHub、メール、自宅の Wi-Fi</string>
+    <string name="ui_005_email_phone_number_or_username" formatted="false">メール、電話番号、ユーザー名</string>
+    <string name="ui_006_enter_the_password_to_save" formatted="false">保存するパスワードを入力</string>
+    <string name="ui_007_search_name_username_or_url" formatted="false">名前、ユーザー名、URL を検索</string>
+    <string name="ui_008_add_a_note_about_this_password" formatted="false">このパスワードのメモを入力…</string>
+    <string name="ui_009_finishing_encryption_please_wait_before_cl" formatted="false">暗号化中です。完了するまでお待ちください。</string>
+    <string name="ui_010_processing_the_local_encrypted_file" formatted="false">ローカルの暗号化ファイルを処理中…</string>
+    <string name="ui_011_vault_state_is_unavailable_restart_the_app" formatted="false">保管庫の状態を取得できません。アプリを再起動してください。</string>
+    <string name="ui_012_master_password_changed_unlock_with_the_ne" formatted="false">マスターパスワードを変更しました。新しいパスワードで解除してください。</string>
+    <string name="ui_013_encrypted_backup_exported_windows_and_andr" formatted="false">暗号化バックアップをエクスポートしました。Windows と Android の両方で読み込めます。</string>
+    <string name="ui_014_restore_this_vault" formatted="false">保管庫を復元しますか？</string>
+    <string name="ui_015_verified_count_passwords" formatted="false">{count} 件のパスワードを検証しました。</string>
+    <string name="ui_016_import_replaces_all_local_records_without" formatted="false">インポートは端末の全記録を置き換えます。統合はされません。残したいデータは事前にエクスポートしてください。</string>
+    <string name="ui_017_cancel" formatted="false">キャンセル</string>
+    <string name="ui_018_restore" formatted="false">復元</string>
+    <string name="ui_019_saved_securely_on_this_device" formatted="false">この端末に安全に保存しました</string>
+    <string name="ui_020_the_master_passwords_do_not_match" formatted="false">マスターパスワードが一致しません</string>
+    <string name="ui_021_the_new_master_passwords_do_not_match" formatted="false">新しいマスターパスワードが一致しません</string>
+    <string name="ui_022_discard_unsaved_changes" formatted="false">未保存の変更を破棄しますか？</string>
+    <string name="ui_023_your_unsaved_edits_will_be_cleared" formatted="false">未保存の編集内容は消去されます。</string>
+    <string name="ui_024_keep_editing" formatted="false">編集を続ける</string>
+    <string name="ui_025_discard_changes" formatted="false">変更を破棄</string>
+    <string name="ui_026_copied_the_app_will_try_to_clear_its_own_c" formatted="false">コピーしました。30 秒後にこのアプリがコピーした内容の消去を試みます。</string>
+    <string name="ui_027_delete_name" formatted="false">「{name}」を削除しますか？</string>
+    <string name="ui_028_this_deletes_the_local_record_older_encryp" formatted="false">端末の記録を削除します。過去の暗号化バックアップには残っている場合があります。</string>
+    <string name="ui_029_delete" formatted="false">削除</string>
+    <string name="ui_030_my_vault" formatted="false">マイ保管庫</string>
+    <string name="ui_031_all_passwords" formatted="false">すべてのパスワード</string>
+    <string name="ui_032_favorites" formatted="false">お気に入り</string>
+    <string name="ui_033_settings" formatted="false">設定</string>
+    <string name="ui_034_lock_vault" formatted="false">保管庫をロック</string>
+    <string name="ui_035_offline_vault_unlocked" formatted="false">オフライン保管庫 · 解除済み</string>
+    <string name="ui_036_no_username" formatted="false">ユーザー名なし</string>
+    <string name="ui_037_no_records_yet_use_to_add_one" formatted="false">記録がありません。右上の＋から追加できます。</string>
+    <string name="ui_038_no_matching_passwords" formatted="false">一致するパスワードがありません。</string>
+    <string name="ui_039_count_passwords" formatted="false">{count} 件のパスワード</string>
+    <string name="ui_040_order_added" formatted="false">追加順 ↓</string>
+    <string name="ui_041_choose_a_record_to_view_or_add_your_first" formatted="false">記録を選択するか、最初のパスワードを追加してください。</string>
+    <string name="ui_042_my_vault_all_passwords" formatted="false">マイ保管庫 / すべてのパスワード</string>
+    <string name="ui_043_saved_locally" formatted="false">端末に保存</string>
+    <string name="ui_044_remove_favorite" formatted="false">お気に入りを解除</string>
+    <string name="ui_045_favorite" formatted="false">お気に入り</string>
+    <string name="ui_046_edit_password" formatted="false">パスワードを編集</string>
+    <string name="ui_047_private_record" formatted="false">非公開の記録</string>
+    <string name="ui_048_favorited" formatted="false">☆ お気に入り登録済み</string>
+    <string name="ui_049_username" formatted="false">ユーザー名</string>
+    <string name="ui_050_password" formatted="false">パスワード</string>
+    <string name="ui_051_url" formatted="false">URL</string>
+    <string name="ui_052_not_set" formatted="false">未設定</string>
+    <string name="ui_053_notes" formatted="false">メモ</string>
+    <string name="ui_054_no_notes" formatted="false">メモなし</string>
+    <string name="ui_055_stored_only_on_this_device" formatted="false">この端末のみに保存</string>
+    <string name="ui_056_transfer_manually_with_encrypted_files" formatted="false">暗号化ファイルで手動移行</string>
+    <string name="ui_057_delete_this_password" formatted="false">このパスワードを削除</string>
+    <string name="ui_058_no_account_needed_your_passwords_stay_your" formatted="false">アカウント不要。パスワードはあなたの手元に。</string>
+    <string name="ui_059_hides_automatically_after_15_seconds" formatted="false">15 秒後に自動的に隠します</string>
+    <string name="ui_060_password_hidden" formatted="false">パスワードは非表示です</string>
+    <string name="ui_061_show_hide_password" formatted="false">パスワードを表示／非表示</string>
+    <string name="ui_062_copy" formatted="false">コピー</string>
+    <string name="ui_063_add_password" formatted="false">パスワードを追加</string>
+    <string name="ui_064_change_master_password" formatted="false">マスターパスワードを変更</string>
+    <string name="ui_065_restore_local_vault" formatted="false">ローカル保管庫を復元</string>
+    <string name="ui_066_keep_important_account_details_in_your_own" formatted="false">大切なアカウント情報を、自分の手元に。</string>
+    <string name="ui_067_older_exports_still_require_the_master_pas" formatted="false">過去のエクスポートには、作成時のマスターパスワードが必要です。</string>
+    <string name="ui_068_enter_the_backup_master_password_replaceme" formatted="false">バックアップのマスターパスワードを入力してください。置き換えの前に再度確認します。</string>
+    <string name="ui_069_name" formatted="false">名前 *</string>
+    <string name="ui_070_password" formatted="false">パスワード *</string>
+    <string name="ui_071_url_text_only_never_opened_online" formatted="false">URL（文字列のみ・通信しません）</string>
+    <string name="ui_072_new_master_password_at_least_12_characters" formatted="false">新しいマスターパスワード（12 文字以上）</string>
+    <string name="ui_073_backup_master_password" formatted="false">バックアップのマスターパスワード</string>
+    <string name="ui_074_confirm_new_master_password" formatted="false">新しいマスターパスワードを確認</string>
+    <string name="ui_075_save_password" formatted="false">パスワードを保存</string>
+    <string name="ui_076_verify_and_continue" formatted="false">検証して続行</string>
+    <string name="ui_077_change_and_lock" formatted="false">変更してロック</string>
+    <string name="ui_078_simple_settings_for_your_private_collectio" formatted="false">大切な情報を守るためのシンプルな設定。</string>
+    <string name="ui_079_security_and_unlocking" formatted="false">セキュリティとロック解除</string>
+    <string name="ui_080_master_password" formatted="false">マスターパスワード</string>
+    <string name="ui_081_unlocks_and_encrypts_your_local_vault" formatted="false">端末の保管庫の暗号化と解除に使用</string>
+    <string name="ui_082_change" formatted="false">変更</string>
+    <string name="ui_083_auto_lock" formatted="false">自動ロック</string>
+    <string name="ui_084_applies_to_this_session" formatted="false">今回の起動中に適用</string>
+    <string name="ui_085_1_min" formatted="false">1 分</string>
+    <string name="ui_086_5_min" formatted="false">5 分</string>
+    <string name="ui_087_15_min" formatted="false">15 分</string>
+    <string name="ui_088_local_backup_and_transfer" formatted="false">ローカルバックアップと移行</string>
+    <string name="ui_089_export_encrypted_vault" formatted="false">暗号化保管庫をエクスポート</string>
+    <string name="ui_090_save_locally_and_import_on_either_platform" formatted="false">端末に保存して、どちらの OS にもインポート可能</string>
+    <string name="ui_091_import_a_pvault_file_and_replace_all_local" formatted="false">.pvault ファイルで端末の全記録を置き換え</string>
+    <string name="ui_092_fully_offline_your_passwords_stay_with_you" formatted="false">完全オフライン。パスワードはあなたの手元に。</string>
+    <string name="ui_093_no_cloud_sync_telemetry_or_online_updates" formatted="false">クラウド同期、利用状況の送信、オンライン更新はありません。USB や外部メディアで暗号化ファイルを手動移行します。</string>
+    <string name="ui_094_a_quiet_home_for_important_passwords" formatted="false">大切なパスワードに、\n安心できる居場所を。</string>
+    <string name="ui_095_remember_fewer_passwords_keep_more_peace_o" formatted="false">覚えるパスワードを減らして、もっと身軽に。\n保管庫はいつも自分の管理下に。</string>
+    <string name="ui_096_fully_offline_no_account_master_password_u" formatted="false">完全オフライン · アカウント不要 · マスターパスワードで解除</string>
+    <string name="ui_097_create_your_vault" formatted="false">保管庫を作成</string>
+    <string name="ui_098_welcome_back" formatted="false">おかえりなさい</string>
+    <string name="ui_099_set_a_master_password_only_you_know_a_forg" formatted="false">自分だけが知っているマスターパスワードを設定します。\n忘れた場合は復旧できません。</string>
+    <string name="ui_100_enter_your_master_password_to_open_your_pr" formatted="false">マスターパスワードで保管庫を開きます。\n大切な情報はすべてここに。</string>
+    <string name="ui_101_set_master_password_at_least_12_characters" formatted="false">マスターパスワードを設定（12 文字以上）</string>
+    <string name="ui_102_confirm_master_password" formatted="false">マスターパスワードを確認</string>
+    <string name="ui_103_create_vault" formatted="false">保管庫を作成</string>
+    <string name="ui_104_unlock_vault" formatted="false">保管庫を開く</string>
+    <string name="ui_105_restore_from_a_local_encrypted_file" formatted="false">ローカルの暗号化ファイルから復元</string>
+    <string name="ui_106_passwords_stay_on_this_device_nothing_is_u" formatted="false">パスワードはこの端末に保存され、送信されません。\nマスターパスワードは復旧できないため、大切に保管してください。</string>
+    <string name="ui_107_offline_vault" formatted="false">ヘキサ</string>
+    <string name="ui_108_cannot_locate_the_local_app_data_directory" formatted="false">ローカルのアプリデータフォルダーを取得できません</string>
+    <string name="ui_109_local_data_directory_is_missing" formatted="false">ローカルデータフォルダーが指定されていません</string>
+    <string name="ui_110_review_output_directory_is_missing" formatted="false">検証用の出力フォルダーが指定されていません</string>
+    <string name="ui_111_hexa_offline_password_vault" formatted="false">Hexa · オフラインパスワード保管庫</string>
+    <string name="ui_112_this_field_is_empty" formatted="false">この項目は空です</string>
+    <string name="ui_113_clipboard_is_busy_try_again_shortly" formatted="false">クリップボードが使用中です。しばらくしてから再試行してください。</string>
+    <string name="ui_114_cannot_allocate_clipboard_memory" formatted="false">クリップボード用のメモリを確保できません</string>
+    <string name="ui_115_cannot_write_to_the_clipboard" formatted="false">クリップボードに書き込めません</string>
+    <string name="ui_116_pattern_unlock_enabled_for_this_device_onl" formatted="false">この端末のパターン解除を有効にしました</string>
+    <string name="ui_117_pattern_unlock_disabled" formatted="false">パターン解除を無効にしました</string>
+    <string name="ui_118_pattern_setup_is_invalid_unlock_with_your" formatted="false">パターン設定が無効です。マスターパスワードで開いて再設定してください。</string>
+    <string name="ui_119_pattern_unlock_disabled_use_your_master_pa" formatted="false">パターン解除を無効にしました。マスターパスワードで開いて再設定してください。</string>
+    <string name="ui_120_incorrect_pattern_or_invalid_quick_unlock" formatted="false">パターンが違うか、簡易解除が無効です。残り {remaining} 回です。マスターパスワードも使用できます。</string>
+    <string name="ui_121_operation_failed_please_try_again" formatted="false">操作に失敗しました。再試行してください。</string>
+    <string name="ui_122_vault_is_locked" formatted="false">保管庫はロックされています</string>
+    <string name="ui_123_saved_on_this_device" formatted="false">この端末に保存しました</string>
+    <string name="ui_124_master_password_changed_and_pattern_unlock" formatted="false">マスターパスワードを変更し、パターン解除を無効にしました。再度解除してください。</string>
+    <string name="ui_125_select_the_local_file_again" formatted="false">ローカルファイルを再度選択してください</string>
+    <string name="ui_126_select_the_file_again" formatted="false">ファイルを再度選択してください</string>
+    <string name="ui_127_verify_the_backup_master_password_again" formatted="false">バックアップのマスターパスワードを再度検証してください</string>
+    <string name="ui_128_local_vault_restored" formatted="false">ローカル保管庫を復元しました</string>
+    <string name="ui_129_local_storage_only_cloud_and_network_provi" formatted="false">ローカルストレージのみ使用できます。クラウドやネットワークの保存先には対応していません。</string>
+    <string name="ui_130_cannot_write_to_the_selected_local_file" formatted="false">選択したローカルファイルに書き込めません</string>
+    <string name="ui_131_file_exceeds_the_16_mib_limit" formatted="false">ファイルが上限の 16 MiB を超えています</string>
+    <string name="ui_132_cannot_read_the_file" formatted="false">ファイルを読み込めません</string>
+    <string name="ui_133_encrypted_backup_exported_locally_vault_lo" formatted="false">暗号化バックアップを端末に保存し、保管庫をロックしました</string>
+    <string name="ui_134_copied_clearing_will_be_attempted_after_30" formatted="false">コピーしました。30 秒後に消去を試みます</string>
+    <string name="ui_135_back" formatted="false">戻る</string>
+    <string name="ui_136_vault" formatted="false">保管庫</string>
+    <string name="ui_137_search_name_or_username" formatted="false">名前またはユーザー名を検索</string>
+    <string name="ui_138_count_passwords_fully_offline" formatted="false">{count} 件のパスワード · 完全オフライン</string>
+    <string name="ui_139_no_matching_passwords" formatted="false">一致するパスワードがありません</string>
+    <string name="ui_140_no_records_yet_use_to_add_one" formatted="false">記録がありません。右上の＋から追加できます</string>
+    <string name="ui_141_leaving_will_clear_your_unsaved_edits" formatted="false">この画面を離れると、未保存の変更は消去されます。</string>
+    <string name="ui_142_delete_this_password" formatted="false">このパスワードを削除しますか？</string>
+    <string name="ui_143_welcome_back_to_your_private_vault" formatted="false">あなた専用の保管庫へようこそ。</string>
+    <string name="ui_144_set_a_master_password_to_create_your_local" formatted="false">マスターパスワードを設定して、端末に保管庫を作成します。</string>
+    <string name="ui_145_draw_your_unlock_pattern" formatted="false">解除パターンを描いてください</string>
+    <string name="ui_146_connect_at_least_6_different_dots" formatted="false">異なる点を 6 個以上つないでください</string>
+    <string name="ui_147_use_master_password" formatted="false">マスターパスワードで解除</string>
+    <string name="ui_148_master_password_at_least_12_characters" formatted="false">マスターパスワード（12 文字以上）</string>
+    <string name="ui_149_use_pattern_unlock" formatted="false">パターンで解除</string>
+    <string name="ui_150_fully_offline_no_account_no_uploads_keep_y" formatted="false">完全オフライン · アカウント不要 · データ送信なし\nマスターパスワードは復旧できないため、大切に保管してください。</string>
+    <string name="ui_151_show_or_hide_password" formatted="false">パスワードを表示／非表示</string>
+    <string name="ui_152_favorited" formatted="false">★ お気に入り登録済み</string>
+    <string name="ui_153_favorite" formatted="false">☆ お気に入り</string>
+    <string name="ui_154_edit" formatted="false">編集</string>
+    <string name="ui_155_url_text_only_no_network" formatted="false">URL（文字列のみ・通信なし）</string>
+    <string name="ui_156_updated_date" formatted="false">更新日時 {date}</string>
+    <string name="ui_157_url_text_only" formatted="false">URL（文字列のみ）</string>
+    <string name="ui_158_keep_your_private_collection_safe" formatted="false">大切な情報を安全に。</string>
+    <string name="ui_159_unlock_again_after_changing_the_master_pas" formatted="false">変更後は再度ロック解除が必要です</string>
+    <string name="ui_160_reset_unlock_pattern" formatted="false">解除パターンを再設定</string>
+    <string name="ui_161_enable_pattern_unlock" formatted="false">パターン解除を有効にする</string>
+    <string name="ui_162_enabled_this_device_only_disabled_after_5" formatted="false">有効 · この端末のみ · 5 回失敗すると無効化</string>
+    <string name="ui_163_open_quickly_with_a_3_3_pattern_your_maste" formatted="false">3×3 のパターンで簡単に解除できます。マスターパスワードも使用できます</string>
+    <string name="ui_164_disable_pattern_unlock" formatted="false">パターン解除を無効にする</string>
+    <string name="ui_165_1_min" formatted="false">1 分</string>
+    <string name="ui_166_5_min" formatted="false">5 分</string>
+    <string name="ui_167_15_min" formatted="false">15 分</string>
+    <string name="ui_168_save_locally_import_on_windows_or_android" formatted="false">端末に保存し、Windows と Android の両方でインポート可能</string>
+    <string name="ui_169_import_a_pvault_file_to_replace_the_local" formatted="false">.pvault ファイルで端末の保管庫を置き換え</string>
+    <string name="ui_170_no_cloud_sync_telemetry_or_online_updates" formatted="false">クラウド同期、利用状況の送信、オンライン更新はありません。\nUSB や外部メディアで暗号化ファイルを手動移行します。\nマスターパスワードは復旧できません。アンインストール前にバックアップをエクスポートしてください。</string>
+    <string name="ui_171_hexa_version_offline_password_vault" formatted="false">Hexa {version} · オフラインパスワード保管庫</string>
+    <string name="ui_172_set_unlock_pattern" formatted="false">解除パターンを設定</string>
+    <string name="ui_173_patterns_are_easier_to_guess_and_are_only" formatted="false">パターンは推測されやすいため、この端末の簡易解除にのみ使用します。5 回失敗すると無効になります。マスターパスワードは大切に保管してください。</string>
+    <string name="ui_174_continue_to_pattern_setup" formatted="false">パターン設定に進む</string>
+    <string name="ui_175_draw_a_pattern_connecting_at_least_6_diffe" formatted="false">異なる点を 6 個以上つないで描いてください</string>
+    <string name="ui_176_draw_the_same_pattern_again_to_verify_your" formatted="false">同じパターンをもう一度描くと、マスターパスワードを検証して簡易解除を有効にします</string>
+    <string name="ui_177_patterns_do_not_match_draw_again" formatted="false">パターンが一致しません。もう一度描いてください。</string>
+    <string name="ui_178_enter_master_password_again" formatted="false">マスターパスワードを再入力</string>
+    <string name="ui_179_older_backups_still_need_the_master_passwo" formatted="false">過去のバックアップには、エクスポート時のマスターパスワードが必要です。</string>
+    <string name="ui_180_enter_the_master_password_used_when_this_f" formatted="false">このファイルのエクスポート時のマスターパスワードを入力してください。検証後、置き換えを再度確認します。</string>
+    <string name="ui_181_verify_backup" formatted="false">バックアップを検証</string>
+    <string name="ui_182_replace_the_local_vault" formatted="false">端末の保管庫を置き換えますか？</string>
+    <string name="ui_183_verified_count_records_this_replaces_the_e" formatted="false">{count} 件の記録を検証しました。端末の保管庫全体を置き換え、統合はしません。残したい記録は事前にエクスポートしてください。</string>
+    <string name="ui_184_pattern_setup_is_invalid_use_your_master_p" formatted="false">パターン設定が無効です。マスターパスワードを使用してください。</string>
+    <string name="ui_185_pattern_setup_version_is_not_supported" formatted="false">このパターン設定のバージョンには対応していません</string>
+    <string name="ui_186_pattern_setup_is_damaged" formatted="false">パターン設定が破損しています</string>
+    <string name="ui_187_unlock_the_device_screen_first" formatted="false">先に端末の画面ロックを解除してください</string>
+    <string name="ui_188_pattern_unlock_disabled_use_your_master_pa" formatted="false">パターン解除は無効です。マスターパスワードを使用してください。</string>
+    <string name="ui_189_3_3_unlock_pattern_connect_at_least_six_di" formatted="false">3×3 の解除パターン。異なる点を 6 個以上つなぐか、マスターパスワードを使用してください。</string>
+    <string name="ui_190_master_password_is_incorrect_or_the_vault" formatted="false">マスターパスワードが違うか、保管庫が破損しています</string>
+    <string name="ui_191_file_format_is_unsupported_or_damaged" formatted="false">ファイル形式が未対応か、破損しています</string>
+    <string name="ui_192_vault_already_exists_and_cannot_be_overwri" formatted="false">保管庫はすでに存在するため、新規作成で上書きできません</string>
+    <string name="ui_193_vault_is_in_use_by_another_process" formatted="false">別のプロセスが保管庫を使用しています</string>
+    <string name="ui_194_invalid_input_0" formatted="false">入力内容が無効です：{0}</string>
+    <string name="ui_195_file_operation_failed_check_the_local_path" formatted="false">ファイル操作に失敗しました。ローカルのパス、アクセス権、空き容量を確認してください。</string>
+    <string name="ui_196_secure_system_randomness_is_unavailable" formatted="false">システムの安全な乱数を利用できません</string>
+    <string name="ui_197_title_must_contain_1_200_characters" formatted="false">タイトルは 1〜200 文字で入力してください</string>
+    <string name="ui_198_record_password_must_not_be_empty_or_excee" formatted="false">記録のパスワードは空にできず、上限は 4 KiB です</string>
+    <string name="ui_199_field_exceeds_the_length_limit" formatted="false">項目の長さが上限を超えています</string>
+    <string name="ui_200_master_password_must_have_at_least_12_char" formatted="false">マスターパスワードは 12 文字以上、UTF-8 で 1024 バイト以内にしてください</string>
+    <string name="ui_201_vault_exceeds_the_10_mib_limit" formatted="false">保管庫が上限の 10 MiB を超えています</string>
+    <string name="ui_202_record_not_found" formatted="false">記録が見つかりません</string>
+    <string name="ui_203_choose_an_absolute_local_path" formatted="false">ローカルの絶対パスを選択してください</string>
+    <string name="ui_204_parent_directory_traversal_is_not_allowed" formatted="false">パスに上位フォルダーへの移動を含めることはできません</string>
+    <string name="ui_205_only_local_disks_and_removable_storage_are" formatted="false">ローカルディスクと外部メディアのみ使用できます</string>
+    <string name="ui_206_network_drives_are_not_supported" formatted="false">ネットワークドライブには対応していません</string>
+    <string name="ui_207_symbolic_links_reparse_points_and_cloud_pl" formatted="false">シンボリックリンク、再解析ポイント、クラウドのプレースホルダーには対応していません</string>
+    <string name="ui_208_known_cloud_synced_directories_are_not_sup" formatted="false">既知のクラウド同期フォルダーには対応していません</string>
+    <string name="ui_209_pattern_must_connect_at_least_6_different" formatted="false">パターンは異なる点を 6 個以上つないでください</string>
+    <string name="ui_210_pattern_contains_invalid_or_repeated_dots" formatted="false">パターンに無効または重複した点があります</string>
+    <string name="ui_211_pattern_cannot_skip_an_unvisited_middle_do" formatted="false">まだ通っていない中間の点を飛ばすことはできません</string>
+    <string name="ui_212_vault_state_is_unavailable" formatted="false">保管庫の状態を取得できません</string>
+    <string name="ui_a_quiet_place_for_your_secrets" formatted="false">秘密に静かな居場所を</string>
+    <string name="ui_file_filter" formatted="false">Hexa 暗号化保管庫 (*.pvault)</string>
+    <string name="ui_invalid_input_prefix" formatted="false">入力内容が無効です：</string>
+    <string name="ui_language" formatted="false">言語</string>
+    <string name="ui_language_saved_error" formatted="false">言語設定を保存できません。</string>
+    <string name="ui_make_it_yours" formatted="false">自分に合う設定</string>
+    <string name="ui_system_language" formatted="false">システム設定</string>
+    <string name="ui_your_private_collection" formatted="false">あなただけの保管庫</string>
+</resources>

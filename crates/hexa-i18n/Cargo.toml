@@ -1,0 +1,8 @@
+[package]
+name = "hexa-i18n"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Offline UI translations shared by Hexa clients"
+
+[dependencies]

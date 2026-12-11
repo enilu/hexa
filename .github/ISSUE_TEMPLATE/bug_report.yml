@@ -1,0 +1,25 @@
+name: Bug report
+description: Report reproducible behavior using synthetic data only.
+body:
+  - type: markdown
+    attributes:
+      value: Do not attach passwords, vault files, private keys or personal records. Report vulnerabilities privately according to SECURITY.md.
+  - type: input
+    id: version
+    attributes:
+      label: App version and operating system
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      description: Use a new vault with fake records.
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: Expected and actual behavior
+    validations:
+      required: true

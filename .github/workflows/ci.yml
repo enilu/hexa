@@ -1,0 +1,71 @@
+name: Build and check
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  core:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - run: python scripts/generate_locales.py --check
+      - run: python scripts/check_project.py
+      - run: cargo fmt --all -- --check
+      - run: cargo test --locked -p vault-core -p hexa-i18n
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - shell: pwsh
+        run: ./scripts/Build-Windows.ps1
+      - run: cargo test --locked -p hexa --release --features ui-review
+      - run: python scripts/verify_artifacts.py --platform windows
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: hexa-windows-development
+          path: dist/windows/Hexa.exe
+          if-no-files-found: error
+  android:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
+        with:
+          distribution: temurin
+          java-version: '17'
+      - shell: pwsh
+        run: |
+          & "$env:ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager.bat" 'platforms;android-35' 'build-tools;35.0.0' 'ndk;27.1.12297006'
+          if ($LASTEXITCODE -ne 0) { throw 'SDK installation failed' }
+          ./scripts/Build-Android.ps1 -Release
+          ./apps/android/gradlew.bat -p ./apps/android :app:lintDebug :app:testDebugUnitTest --console plain
+          if ($LASTEXITCODE -ne 0) { throw 'Android checks failed' }
+      - run: python scripts/verify_artifacts.py --platform android --apk dist/android/Hexa-unsigned.apk --allow-unsigned
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: hexa-android-unsigned-development
+          path: dist/android/Hexa-unsigned.apk
+          if-no-files-found: error

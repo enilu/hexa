@@ -1,0 +1,18 @@
+[workspace]
+members = ["crates/vault-core", "crates/vault-ffi", "crates/hexa-i18n", "apps/windows", "tools/bindgen"]
+resolver = "2"
+
+[workspace.package]
+version = "0.4.0"
+edition = "2021"
+license = "MIT"
+
+[profile.release]
+lto = "thin"
+codegen-units = 16
+strip = true
+
+
+
+[profile.dev]
+debug = 0

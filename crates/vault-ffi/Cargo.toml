@@ -1,0 +1,14 @@
+[package]
+name = "vault-ffi"
+version.workspace = true
+edition.workspace = true
+
+[lib]
+crate-type = ["cdylib", "lib"]
+
+[dependencies]
+vault-core = { path = "../vault-core" }
+uniffi = "0.29.4"
+uuid = "1"
+zeroize = "1.9"
+thiserror = "2"

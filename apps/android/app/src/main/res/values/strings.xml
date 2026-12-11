@@ -1,0 +1,226 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generated. Edit locales/*.json instead. -->
+<resources>
+    <string name="app_name" translatable="false">Hexa</string>
+    <string name="ui_000_hexa_blocks_network_access" formatted="false">Hexa blocks network access</string>
+    <string name="ui_001_enter_master_password" formatted="false">Enter master password</string>
+    <string name="ui_002_enter_master_password_again" formatted="false">Enter master password again</string>
+    <string name="ui_003_current_master_password" formatted="false">Current master password</string>
+    <string name="ui_004_e_g_github_email_home_wi_fi" formatted="false">e.g. GitHub, email, home Wi-Fi</string>
+    <string name="ui_005_email_phone_number_or_username" formatted="false">Email, phone number or username</string>
+    <string name="ui_006_enter_the_password_to_save" formatted="false">Enter the password to save</string>
+    <string name="ui_007_search_name_username_or_url" formatted="false">Search name, username or URL</string>
+    <string name="ui_008_add_a_note_about_this_password" formatted="false">Add a note about this password…</string>
+    <string name="ui_009_finishing_encryption_please_wait_before_cl" formatted="false">Finishing encryption. Please wait before closing.</string>
+    <string name="ui_010_processing_the_local_encrypted_file" formatted="false">Processing the local encrypted file…</string>
+    <string name="ui_011_vault_state_is_unavailable_restart_the_app" formatted="false">Vault state is unavailable. Restart the app.</string>
+    <string name="ui_012_master_password_changed_unlock_with_the_ne" formatted="false">Master password changed. Unlock with the new password.</string>
+    <string name="ui_013_encrypted_backup_exported_windows_and_andr" formatted="false">Encrypted backup exported. Windows and Android can both import it.</string>
+    <string name="ui_014_restore_this_vault" formatted="false">Restore this vault?</string>
+    <string name="ui_015_verified_count_passwords" formatted="false">Verified {count} passwords.</string>
+    <string name="ui_016_import_replaces_all_local_records_without" formatted="false">Import replaces all local records without merging. Export a backup of anything you want to keep first.</string>
+    <string name="ui_017_cancel" formatted="false">Cancel</string>
+    <string name="ui_018_restore" formatted="false">Restore</string>
+    <string name="ui_019_saved_securely_on_this_device" formatted="false">Saved securely on this device</string>
+    <string name="ui_020_the_master_passwords_do_not_match" formatted="false">The master passwords do not match</string>
+    <string name="ui_021_the_new_master_passwords_do_not_match" formatted="false">The new master passwords do not match</string>
+    <string name="ui_022_discard_unsaved_changes" formatted="false">Discard unsaved changes?</string>
+    <string name="ui_023_your_unsaved_edits_will_be_cleared" formatted="false">Your unsaved edits will be cleared.</string>
+    <string name="ui_024_keep_editing" formatted="false">Keep editing</string>
+    <string name="ui_025_discard_changes" formatted="false">Discard changes</string>
+    <string name="ui_026_copied_the_app_will_try_to_clear_its_own_c" formatted="false">Copied. The app will try to clear its own clipboard content after 30 seconds.</string>
+    <string name="ui_027_delete_name" formatted="false">Delete “{name}”?</string>
+    <string name="ui_028_this_deletes_the_local_record_older_encryp" formatted="false">This deletes the local record. Older encrypted backups may still contain it.</string>
+    <string name="ui_029_delete" formatted="false">Delete</string>
+    <string name="ui_030_my_vault" formatted="false">My vault</string>
+    <string name="ui_031_all_passwords" formatted="false">All passwords</string>
+    <string name="ui_032_favorites" formatted="false">Favorites</string>
+    <string name="ui_033_settings" formatted="false">Settings</string>
+    <string name="ui_034_lock_vault" formatted="false">Lock vault</string>
+    <string name="ui_035_offline_vault_unlocked" formatted="false">Offline vault · Unlocked</string>
+    <string name="ui_036_no_username" formatted="false">No username</string>
+    <string name="ui_037_no_records_yet_use_to_add_one" formatted="false">No records yet. Use + to add one.</string>
+    <string name="ui_038_no_matching_passwords" formatted="false">No matching passwords.</string>
+    <string name="ui_039_count_passwords" formatted="false">{count} passwords</string>
+    <string name="ui_040_order_added" formatted="false">Order added ↓</string>
+    <string name="ui_041_choose_a_record_to_view_or_add_your_first" formatted="false">Choose a record to view, or add your first password.</string>
+    <string name="ui_042_my_vault_all_passwords" formatted="false">My vault / All passwords</string>
+    <string name="ui_043_saved_locally" formatted="false">Saved locally</string>
+    <string name="ui_044_remove_favorite" formatted="false">Remove favorite</string>
+    <string name="ui_045_favorite" formatted="false">Favorite</string>
+    <string name="ui_046_edit_password" formatted="false">Edit password</string>
+    <string name="ui_047_private_record" formatted="false">Private record</string>
+    <string name="ui_048_favorited" formatted="false">☆ Favorited</string>
+    <string name="ui_049_username" formatted="false">Username</string>
+    <string name="ui_050_password" formatted="false">Password</string>
+    <string name="ui_051_url" formatted="false">URL</string>
+    <string name="ui_052_not_set" formatted="false">Not set</string>
+    <string name="ui_053_notes" formatted="false">Notes</string>
+    <string name="ui_054_no_notes" formatted="false">No notes</string>
+    <string name="ui_055_stored_only_on_this_device" formatted="false">Stored only on this device</string>
+    <string name="ui_056_transfer_manually_with_encrypted_files" formatted="false">Transfer manually with encrypted files</string>
+    <string name="ui_057_delete_this_password" formatted="false">Delete this password</string>
+    <string name="ui_058_no_account_needed_your_passwords_stay_your" formatted="false">No account needed. Your passwords stay yours.</string>
+    <string name="ui_059_hides_automatically_after_15_seconds" formatted="false">Hides automatically after 15 seconds</string>
+    <string name="ui_060_password_hidden" formatted="false">Password hidden</string>
+    <string name="ui_061_show_hide_password" formatted="false">Show / hide password</string>
+    <string name="ui_062_copy" formatted="false">Copy</string>
+    <string name="ui_063_add_password" formatted="false">Add password</string>
+    <string name="ui_064_change_master_password" formatted="false">Change master password</string>
+    <string name="ui_065_restore_local_vault" formatted="false">Restore local vault</string>
+    <string name="ui_066_keep_important_account_details_in_your_own" formatted="false">Keep important account details in your own hands.</string>
+    <string name="ui_067_older_exports_still_require_the_master_pas" formatted="false">Older exports still require the master password used when exported.</string>
+    <string name="ui_068_enter_the_backup_master_password_replaceme" formatted="false">Enter the backup master password. Replacement requires another confirmation.</string>
+    <string name="ui_069_name" formatted="false">Name *</string>
+    <string name="ui_070_password" formatted="false">Password *</string>
+    <string name="ui_071_url_text_only_never_opened_online" formatted="false">URL (text only, never opened online)</string>
+    <string name="ui_072_new_master_password_at_least_12_characters" formatted="false">New master password (at least 12 characters)</string>
+    <string name="ui_073_backup_master_password" formatted="false">Backup master password</string>
+    <string name="ui_074_confirm_new_master_password" formatted="false">Confirm new master password</string>
+    <string name="ui_075_save_password" formatted="false">Save password</string>
+    <string name="ui_076_verify_and_continue" formatted="false">Verify and continue</string>
+    <string name="ui_077_change_and_lock" formatted="false">Change and lock</string>
+    <string name="ui_078_simple_settings_for_your_private_collectio" formatted="false">Simple settings for your private collection.</string>
+    <string name="ui_079_security_and_unlocking" formatted="false">Security and unlocking</string>
+    <string name="ui_080_master_password" formatted="false">Master password</string>
+    <string name="ui_081_unlocks_and_encrypts_your_local_vault" formatted="false">Unlocks and encrypts your local vault</string>
+    <string name="ui_082_change" formatted="false">Change</string>
+    <string name="ui_083_auto_lock" formatted="false">Auto-lock</string>
+    <string name="ui_084_applies_to_this_session" formatted="false">Applies to this session</string>
+    <string name="ui_085_1_min" formatted="false">1 min</string>
+    <string name="ui_086_5_min" formatted="false">5 min</string>
+    <string name="ui_087_15_min" formatted="false">15 min</string>
+    <string name="ui_088_local_backup_and_transfer" formatted="false">Local backup and transfer</string>
+    <string name="ui_089_export_encrypted_vault" formatted="false">Export encrypted vault</string>
+    <string name="ui_090_save_locally_and_import_on_either_platform" formatted="false">Save locally and import on either platform</string>
+    <string name="ui_091_import_a_pvault_file_and_replace_all_local" formatted="false">Import a .pvault file and replace all local records</string>
+    <string name="ui_092_fully_offline_your_passwords_stay_with_you" formatted="false">Fully offline. Your passwords stay with you.</string>
+    <string name="ui_093_no_cloud_sync_telemetry_or_online_updates" formatted="false">No cloud sync, telemetry or online updates. Transfer encrypted files manually using USB or removable storage.</string>
+    <string name="ui_094_a_quiet_home_for_important_passwords" formatted="false">A quiet home,\nfor important passwords.</string>
+    <string name="ui_095_remember_fewer_passwords_keep_more_peace_o" formatted="false">Remember fewer passwords. Keep more peace of mind.\nYour vault stays under your control.</string>
+    <string name="ui_096_fully_offline_no_account_master_password_u" formatted="false">Fully offline · No account · Master-password unlock</string>
+    <string name="ui_097_create_your_vault" formatted="false">Create your vault</string>
+    <string name="ui_098_welcome_back" formatted="false">Welcome back</string>
+    <string name="ui_099_set_a_master_password_only_you_know_a_forg" formatted="false">Set a master password only you know.\nA forgotten master password cannot be recovered.</string>
+    <string name="ui_100_enter_your_master_password_to_open_your_pr" formatted="false">Enter your master password to open your private vault.\nEverything important stays here.</string>
+    <string name="ui_101_set_master_password_at_least_12_characters" formatted="false">Set master password (at least 12 characters)</string>
+    <string name="ui_102_confirm_master_password" formatted="false">Confirm master password</string>
+    <string name="ui_103_create_vault" formatted="false">Create vault</string>
+    <string name="ui_104_unlock_vault" formatted="false">Unlock vault</string>
+    <string name="ui_105_restore_from_a_local_encrypted_file" formatted="false">Restore from a local encrypted file</string>
+    <string name="ui_106_passwords_stay_on_this_device_nothing_is_u" formatted="false">Passwords stay on this device. Nothing is uploaded.\nKeep your master password safe: it cannot be recovered.</string>
+    <string name="ui_107_offline_vault" formatted="false">Offline vault</string>
+    <string name="ui_108_cannot_locate_the_local_app_data_directory" formatted="false">Cannot locate the local app data directory</string>
+    <string name="ui_109_local_data_directory_is_missing" formatted="false">Local data directory is missing</string>
+    <string name="ui_110_review_output_directory_is_missing" formatted="false">Review output directory is missing</string>
+    <string name="ui_111_hexa_offline_password_vault" formatted="false">Hexa · Offline password vault</string>
+    <string name="ui_112_this_field_is_empty" formatted="false">This field is empty</string>
+    <string name="ui_113_clipboard_is_busy_try_again_shortly" formatted="false">Clipboard is busy. Try again shortly.</string>
+    <string name="ui_114_cannot_allocate_clipboard_memory" formatted="false">Cannot allocate clipboard memory</string>
+    <string name="ui_115_cannot_write_to_the_clipboard" formatted="false">Cannot write to the clipboard</string>
+    <string name="ui_116_pattern_unlock_enabled_for_this_device_onl" formatted="false">Pattern unlock enabled for this device only</string>
+    <string name="ui_117_pattern_unlock_disabled" formatted="false">Pattern unlock disabled</string>
+    <string name="ui_118_pattern_setup_is_invalid_unlock_with_your" formatted="false">Pattern setup is invalid. Unlock with your master password and set it up again.</string>
+    <string name="ui_119_pattern_unlock_disabled_use_your_master_pa" formatted="false">Pattern unlock disabled. Use your master password to set it up again.</string>
+    <string name="ui_120_incorrect_pattern_or_invalid_quick_unlock" formatted="false">Incorrect pattern or invalid quick unlock. {remaining} attempts left; you can use your master password.</string>
+    <string name="ui_121_operation_failed_please_try_again" formatted="false">Operation failed. Please try again.</string>
+    <string name="ui_122_vault_is_locked" formatted="false">Vault is locked</string>
+    <string name="ui_123_saved_on_this_device" formatted="false">Saved on this device</string>
+    <string name="ui_124_master_password_changed_and_pattern_unlock" formatted="false">Master password changed and pattern unlock disabled. Unlock again.</string>
+    <string name="ui_125_select_the_local_file_again" formatted="false">Select the local file again</string>
+    <string name="ui_126_select_the_file_again" formatted="false">Select the file again</string>
+    <string name="ui_127_verify_the_backup_master_password_again" formatted="false">Verify the backup master password again</string>
+    <string name="ui_128_local_vault_restored" formatted="false">Local vault restored</string>
+    <string name="ui_129_local_storage_only_cloud_and_network_provi" formatted="false">Local storage only. Cloud and network providers are not supported.</string>
+    <string name="ui_130_cannot_write_to_the_selected_local_file" formatted="false">Cannot write to the selected local file</string>
+    <string name="ui_131_file_exceeds_the_16_mib_limit" formatted="false">File exceeds the 16 MiB limit</string>
+    <string name="ui_132_cannot_read_the_file" formatted="false">Cannot read the file</string>
+    <string name="ui_133_encrypted_backup_exported_locally_vault_lo" formatted="false">Encrypted backup exported locally; vault locked</string>
+    <string name="ui_134_copied_clearing_will_be_attempted_after_30" formatted="false">Copied; clearing will be attempted after 30 seconds</string>
+    <string name="ui_135_back" formatted="false">Back</string>
+    <string name="ui_136_vault" formatted="false">Vault</string>
+    <string name="ui_137_search_name_or_username" formatted="false">Search name or username</string>
+    <string name="ui_138_count_passwords_fully_offline" formatted="false">{count} passwords · Fully offline</string>
+    <string name="ui_139_no_matching_passwords" formatted="false">No matching passwords</string>
+    <string name="ui_140_no_records_yet_use_to_add_one" formatted="false">No records yet. Use + to add one</string>
+    <string name="ui_141_leaving_will_clear_your_unsaved_edits" formatted="false">Leaving will clear your unsaved edits.</string>
+    <string name="ui_142_delete_this_password" formatted="false">Delete this password?</string>
+    <string name="ui_143_welcome_back_to_your_private_vault" formatted="false">Welcome back to your private vault.</string>
+    <string name="ui_144_set_a_master_password_to_create_your_local" formatted="false">Set a master password to create your local vault.</string>
+    <string name="ui_145_draw_your_unlock_pattern" formatted="false">Draw your unlock pattern</string>
+    <string name="ui_146_connect_at_least_6_different_dots" formatted="false">Connect at least 6 different dots</string>
+    <string name="ui_147_use_master_password" formatted="false">Use master password</string>
+    <string name="ui_148_master_password_at_least_12_characters" formatted="false">Master password (at least 12 characters)</string>
+    <string name="ui_149_use_pattern_unlock" formatted="false">Use pattern unlock</string>
+    <string name="ui_150_fully_offline_no_account_no_uploads_keep_y" formatted="false">Fully offline · No account · No uploads\nKeep your master password safe: it cannot be recovered.</string>
+    <string name="ui_151_show_or_hide_password" formatted="false">Show or hide password</string>
+    <string name="ui_152_favorited" formatted="false">★ Favorited</string>
+    <string name="ui_153_favorite" formatted="false">☆ Favorite</string>
+    <string name="ui_154_edit" formatted="false">Edit</string>
+    <string name="ui_155_url_text_only_no_network" formatted="false">URL (text only, no network)</string>
+    <string name="ui_156_updated_date" formatted="false">Updated {date}</string>
+    <string name="ui_157_url_text_only" formatted="false">URL (text only)</string>
+    <string name="ui_158_keep_your_private_collection_safe" formatted="false">Keep your private collection safe.</string>
+    <string name="ui_159_unlock_again_after_changing_the_master_pas" formatted="false">Unlock again after changing the master password</string>
+    <string name="ui_160_reset_unlock_pattern" formatted="false">Reset unlock pattern</string>
+    <string name="ui_161_enable_pattern_unlock" formatted="false">Enable pattern unlock</string>
+    <string name="ui_162_enabled_this_device_only_disabled_after_5" formatted="false">Enabled · This device only · Disabled after 5 failed attempts</string>
+    <string name="ui_163_open_quickly_with_a_3_3_pattern_your_maste" formatted="false">Open quickly with a 3×3 pattern; your master password remains available</string>
+    <string name="ui_164_disable_pattern_unlock" formatted="false">Disable pattern unlock</string>
+    <string name="ui_165_1_min" formatted="false">1 min</string>
+    <string name="ui_166_5_min" formatted="false">5 min</string>
+    <string name="ui_167_15_min" formatted="false">15 min</string>
+    <string name="ui_168_save_locally_import_on_windows_or_android" formatted="false">Save locally; import on Windows or Android</string>
+    <string name="ui_169_import_a_pvault_file_to_replace_the_local" formatted="false">Import a .pvault file to replace the local vault</string>
+    <string name="ui_170_no_cloud_sync_telemetry_or_online_updates" formatted="false">No cloud sync, telemetry or online updates.\nTransfer encrypted files manually via USB or removable storage.\nA forgotten master password cannot be recovered. Export a backup before uninstalling.</string>
+    <string name="ui_171_hexa_version_offline_password_vault" formatted="false">Hexa {version} · Offline password vault</string>
+    <string name="ui_172_set_unlock_pattern" formatted="false">Set unlock pattern</string>
+    <string name="ui_173_patterns_are_easier_to_guess_and_are_only" formatted="false">Patterns are easier to guess and are only for quick unlock on this device. After 5 failed attempts, pattern unlock is disabled. Keep your master password safe.</string>
+    <string name="ui_174_continue_to_pattern_setup" formatted="false">Continue to pattern setup</string>
+    <string name="ui_175_draw_a_pattern_connecting_at_least_6_diffe" formatted="false">Draw a pattern connecting at least 6 different dots</string>
+    <string name="ui_176_draw_the_same_pattern_again_to_verify_your" formatted="false">Draw the same pattern again to verify your master password and enable quick unlock</string>
+    <string name="ui_177_patterns_do_not_match_draw_again" formatted="false">Patterns do not match. Draw again.</string>
+    <string name="ui_178_enter_master_password_again" formatted="false">Enter master password again</string>
+    <string name="ui_179_older_backups_still_need_the_master_passwo" formatted="false">Older backups still need the master password used when exported.</string>
+    <string name="ui_180_enter_the_master_password_used_when_this_f" formatted="false">Enter the master password used when this file was exported. Replacement requires confirmation after verification.</string>
+    <string name="ui_181_verify_backup" formatted="false">Verify backup</string>
+    <string name="ui_182_replace_the_local_vault" formatted="false">Replace the local vault?</string>
+    <string name="ui_183_verified_count_records_this_replaces_the_e" formatted="false">Verified {count} records. This replaces the entire local vault without merging. Export anything you want to keep first.</string>
+    <string name="ui_184_pattern_setup_is_invalid_use_your_master_p" formatted="false">Pattern setup is invalid. Use your master password.</string>
+    <string name="ui_185_pattern_setup_version_is_not_supported" formatted="false">Pattern setup version is not supported</string>
+    <string name="ui_186_pattern_setup_is_damaged" formatted="false">Pattern setup is damaged</string>
+    <string name="ui_187_unlock_the_device_screen_first" formatted="false">Unlock the device screen first</string>
+    <string name="ui_188_pattern_unlock_disabled_use_your_master_pa" formatted="false">Pattern unlock disabled. Use your master password.</string>
+    <string name="ui_189_3_3_unlock_pattern_connect_at_least_six_di" formatted="false">3×3 unlock pattern. Connect at least six different dots, or use your master password.</string>
+    <string name="ui_190_master_password_is_incorrect_or_the_vault" formatted="false">Master password is incorrect, or the vault is damaged</string>
+    <string name="ui_191_file_format_is_unsupported_or_damaged" formatted="false">File format is unsupported or damaged</string>
+    <string name="ui_192_vault_already_exists_and_cannot_be_overwri" formatted="false">Vault already exists and cannot be overwritten by creation</string>
+    <string name="ui_193_vault_is_in_use_by_another_process" formatted="false">Vault is in use by another process</string>
+    <string name="ui_194_invalid_input_0" formatted="false">Invalid input: {0}</string>
+    <string name="ui_195_file_operation_failed_check_the_local_path" formatted="false">File operation failed. Check the local path, permissions and free disk space.</string>
+    <string name="ui_196_secure_system_randomness_is_unavailable" formatted="false">Secure system randomness is unavailable</string>
+    <string name="ui_197_title_must_contain_1_200_characters" formatted="false">Title must contain 1–200 characters</string>
+    <string name="ui_198_record_password_must_not_be_empty_or_excee" formatted="false">Record password must not be empty or exceed 4 KiB</string>
+    <string name="ui_199_field_exceeds_the_length_limit" formatted="false">Field exceeds the length limit</string>
+    <string name="ui_200_master_password_must_have_at_least_12_char" formatted="false">Master password must have at least 12 characters and at most 1024 UTF-8 bytes</string>
+    <string name="ui_201_vault_exceeds_the_10_mib_limit" formatted="false">Vault exceeds the 10 MiB limit</string>
+    <string name="ui_202_record_not_found" formatted="false">Record not found</string>
+    <string name="ui_203_choose_an_absolute_local_path" formatted="false">Choose an absolute local path</string>
+    <string name="ui_204_parent_directory_traversal_is_not_allowed" formatted="false">Parent-directory traversal is not allowed</string>
+    <string name="ui_205_only_local_disks_and_removable_storage_are" formatted="false">Only local disks and removable storage are allowed</string>
+    <string name="ui_206_network_drives_are_not_supported" formatted="false">Network drives are not supported</string>
+    <string name="ui_207_symbolic_links_reparse_points_and_cloud_pl" formatted="false">Symbolic links, reparse points and cloud placeholders are not supported</string>
+    <string name="ui_208_known_cloud_synced_directories_are_not_sup" formatted="false">Known cloud-synced directories are not supported</string>
+    <string name="ui_209_pattern_must_connect_at_least_6_different" formatted="false">Pattern must connect at least 6 different dots</string>
+    <string name="ui_210_pattern_contains_invalid_or_repeated_dots" formatted="false">Pattern contains invalid or repeated dots</string>
+    <string name="ui_211_pattern_cannot_skip_an_unvisited_middle_do" formatted="false">Pattern cannot skip an unvisited middle dot</string>
+    <string name="ui_212_vault_state_is_unavailable" formatted="false">Vault state is unavailable</string>
+    <string name="ui_a_quiet_place_for_your_secrets" formatted="false">A QUIET PLACE FOR YOUR SECRETS</string>
+    <string name="ui_file_filter" formatted="false">Hexa encrypted vault (*.pvault)</string>
+    <string name="ui_invalid_input_prefix" formatted="false">Invalid input:</string>
+    <string name="ui_language" formatted="false">Language</string>
+    <string name="ui_language_saved_error" formatted="false">Cannot save the language preference.</string>
+    <string name="ui_make_it_yours" formatted="false">MAKE IT YOURS</string>
+    <string name="ui_system_language" formatted="false">System default</string>
+    <string name="ui_your_private_collection" formatted="false">YOUR PRIVATE COLLECTION</string>
+</resources>

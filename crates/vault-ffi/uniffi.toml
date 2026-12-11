@@ -1,0 +1,4 @@
+[bindings.kotlin]
+package_name = "uniffi.vault_ffi"
+android = true
+disable_java_cleaner = true
