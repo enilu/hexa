@@ -1,0 +1,30 @@
+{
+  "tag_name": "v0.4.0",
+  "html_url": "https://github.com/enilu/hexa/releases/tag/v0.4.0",
+  "published_at": "2026-12-11T08:38:22Z",
+  "draft": false,
+  "prerelease": true,
+  "assets": [
+    {
+      "name": "Hexa-Android-0.4.0.apk",
+      "size": 6956801,
+      "state": "uploaded",
+      "digest": "sha256:4ab920969debad73d47f8ca595557ea873ff788b43d7d5ae90237906755d9c43",
+      "browser_download_url": "https://github.com/enilu/hexa/releases/download/v0.4.0/Hexa-Android-0.4.0.apk"
+    },
+    {
+      "name": "Hexa-Setup-0.4.0-x64.exe",
+      "size": 8848786,
+      "state": "uploaded",
+      "digest": "sha256:21eafdf8c6522447b287c6638a9de892e0ea0cded68a57d8779eb72d195c982d",
+      "browser_download_url": "https://github.com/enilu/hexa/releases/download/v0.4.0/Hexa-Setup-0.4.0-x64.exe"
+    },
+    {
+      "name": "SHA256SUMS.txt",
+      "size": 182,
+      "state": "uploaded",
+      "digest": "sha256:2052893ea5cd4a0c56cdac9cfe3a4a20a7ac7b6e37ffc2dbcf52b00e1fcb83fc",
+      "browser_download_url": "https://github.com/enilu/hexa/releases/download/v0.4.0/SHA256SUMS.txt"
+    }
+  ]
+}

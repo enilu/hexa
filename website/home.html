@@ -1,0 +1,41 @@
+<section class="hero container">
+  <a class="release-pill" href="changelog/#v$version"><span class="pill-mark">$shield_icon</span>v$version<span class="pill-divider"></span>$release_status</a>
+  <h1>Your passwords.<br><span>Only on your devices.</span></h1>
+  <p class="hero-description">A small, fully offline password vault.<br>Native on Windows and Android. Yours to keep.</p>
+  <div class="hero-actions"><a class="button button-primary" href="$windows_url">$windows_icon Download for Windows</a><a class="button button-secondary" href="$android_url">$android_icon Download for Android</a></div>
+  <p class="hero-meta">No account. No cloud. No subscription.</p>
+</section>
+
+<section class="showcase container" aria-label="Hexa application preview">
+  <div class="showcase-stage">
+    <figure class="desktop-preview">
+      <div class="window-bar"><span class="window-brand"><img src="assets/logo.svg" width="17" height="17" alt="">Hexa</span><span class="window-description">Your private vault</span><span class="window-controls" aria-hidden="true">&minus; &nbsp; □ &nbsp; ×</span></div>
+      <img class="app-screenshot" src="assets/windows.png" width="1770" height="1128" alt="Hexa's native Windows app showing a password list and a masked password record" fetchpriority="high">
+    </figure>
+    <div class="phone-preview" role="img" aria-label="Illustration of Hexa's Android vault interface with fictional password records">
+      <div class="phone-camera" aria-hidden="true"></div>
+      <div class="phone-screen">
+        <div class="phone-top"><img src="assets/logo.svg" width="24" height="24" alt=""><strong>Hexa</strong>$lock_icon</div>
+        <div class="phone-heading">Your vault</div><div class="phone-subtitle">A little less to remember.</div>
+        <div class="phone-search">$search_icon<span>Search your passwords</span></div>
+        <div class="phone-record"><span class="record-icon">G</span><span><strong>GitHub</strong><small>alex@example.invalid</small></span><span class="record-star">☆</span></div>
+        <div class="phone-record"><span class="record-icon">N</span><span><strong>Notion</strong><small>alex@example.invalid</small></span><span class="record-star">☆</span></div>
+        <div class="phone-record"><span class="record-icon">W</span><span><strong>Home Wi-Fi</strong><small>Home network</small></span></div>
+        <div class="phone-password"><span>Password</span><strong>••••••••••••</strong><small>$shield_icon Stored on this device</small></div>
+        <div class="phone-bottom"><span>$vault_icon<span>Vault</span></span><span>☆<span>Favorites</span></span><span>$settings_icon<span>Settings</span></span></div>
+      </div>
+    </div>
+  </div>
+  <p class="showcase-caption">Windows app with sample records. Android preview illustrated.</p>
+</section>
+
+<section class="principles container" aria-labelledby="principles-title">
+  <div class="section-intro"><p class="eyebrow">A quieter kind of software</p><h2 id="principles-title">Just you and your vault.</h2><p>Remember one master password.<br>Keep the rest somewhere that stays yours.</p></div>
+  <div class="feature-grid">
+    <article class="feature">$lock_icon<h3>Offline, from the start.</h3><p>No account to create. No server to trust. Your vault lives on your own device, without sync, telemetry or update checks.</p></article>
+    <article class="feature">$layers_icon<h3>Native. Deliberately small.</h3><p>Rust and GPUI Kit on Windows. Kotlin and Compose on Android. A focused app, with no WebView and no subscription.</p></article>
+    <article class="feature">$file_icon<h3>One encrypted file.</h3><p>Export your vault, move it with USB, and import it on your other device. The same file format works on both.</p></article>
+  </div>
+</section>
+
+<section class="closing container"><p class="eyebrow">Open source. Yours to keep.</p><h2>A little less to remember.</h2><p>Passwords, usernames and notes.<br>All in one quiet place.</p><a class="button button-primary" href="download/">$download_icon Download Hexa</a><span class="closing-meta">Free under the MIT license</span></section>

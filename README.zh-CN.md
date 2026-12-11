@@ -4,6 +4,8 @@
 
 [English](README.md) · 简体中文 · [日本語](README.ja.md)
 
+[Website](https://blog.enilu.cn/hexa/) · [Download](https://blog.enilu.cn/hexa/download/) · [Changelog](https://blog.enilu.cn/hexa/changelog/)
+
 Hexa 将密码保存在自己的设备上。无需账号，没有服务器、云同步、遥测或在线更新。Windows 使用 Rust / GPUI Kit，Android 使用 Kotlin / Jetpack Compose，两端共用 Rust 加密与存储核心。应用和构建流程不依赖 JavaScript、WebView 或 Node.js。
 
 ![Hexa Windows](docs/assets/windows-zh-CN.png)

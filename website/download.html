@@ -1,0 +1,28 @@
+<section class="page-hero container">
+  <p class="eyebrow">Windows &amp; Android</p>
+  <h1>Your vault.<br>Your device.</h1>
+  <p>Choose your platform and make yourself at home.</p>
+  <div class="version-label"><span>v$version</span><span class="tag tag-preview">$release_status</span><span>$release_date</span></div>
+</section>
+<section class="download-section container" aria-label="Download Hexa">
+  <div class="download-grid">
+    <article class="download-card">
+      <div class="platform-icon">$windows_icon</div><h2>Hexa for Windows</h2><p class="platform-description">A quiet home for your passwords,<br>right on your desktop.</p>
+      <dl class="platform-details"><div><dt>Requires</dt><dd>Windows 11, x64</dd></div><div><dt>Graphics</dt><dd>Direct3D 11 GPU / driver</dd></div><div><dt>Download</dt><dd>EXE installer · $windows_size</dd></div></dl>
+      <a class="button button-primary" href="$windows_url">$download_icon Download for Windows</a><p class="asset-name">$windows_name</p>
+      <p class="platform-note">Installs for your user account, with a Start Menu entry and an optional desktop shortcut.</p>
+      <p class="signing-note">Not code-signed. Windows may show a reputation warning.</p>
+    </article>
+    <article class="download-card">
+      <div class="platform-icon">$android_icon</div><h2>Hexa for Android</h2><p class="platform-description">Your essentials, close at hand.<br>With optional pattern unlock.</p>
+      <dl class="platform-details"><div><dt>Requires</dt><dd>Android 10 or later</dd></div><div><dt>Architecture</dt><dd>arm64-v8a &amp; x86_64</dd></div><div><dt>Download</dt><dd>Signed APK · $android_size</dd></div></dl>
+      <a class="button button-primary" href="$android_url">$download_icon Download for Android</a><p class="asset-name">$android_name</p>
+      <p class="platform-note">Both architectures in one APK. Install directly on your device; no app store account required.</p>
+      <p class="signing-note">Release-signed. Uses the existing Hexa signing identity.</p>
+    </article>
+  </div>
+  <aside class="backup-note">$file_icon<div><strong>Already using Hexa?</strong><p>Export an encrypted backup before updating, then install over the existing app. Uninstalling Android removes its local vault and pattern credentials.</p></div></aside>
+  <section class="download-information" aria-labelledby="before-title"><div><h2 id="before-title">Before you settle in.</h2><p>$release_maturity_note Hexa has not received an independent security audit. Keep your master password and encrypted backups safe; there is no password-recovery service.</p><a class="text-link" href="$release_url">Read the release notes</a></div>
+    <div><h2>Verify your download.</h2><p>Compare your file's SHA-256 hash with the published checksums.</p><a class="text-link" href="$checksums_url">Download SHA256SUMS.txt</a><details class="checksum-details"><summary>Show checksums and verification command</summary><p>$windows_name</p><code>$windows_sha256</code><p>$android_name</p><code>$android_sha256</code><p>PowerShell</p><code>Get-FileHash .\$windows_name -Algorithm SHA256</code></details></div>
+  </section>
+</section>
