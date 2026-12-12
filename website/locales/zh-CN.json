@@ -122,5 +122,14 @@
   "Introduce the Rust/GPUI Kit Windows interface and installer.": "引入基于 Rust/GPUI Kit 的 Windows 界面与安装程序。",
   "Add optional device-local Android pattern unlock with Keystore wrapping and persistent attempt limits.": "添加可选的 Android 本地手势解锁，使用 Keystore 封装，并持久保存尝试次数限制。",
   "Initial native Windows/Android clients with a shared Rust vault core.": "推出原生 Windows/Android 客户端，共享 Rust 密码库核心。",
-  "Master-password unlock, CRUD, search, favorites, locking, encrypted export/import and master-password changes.": "支持主密码解锁、记录增删改查、搜索、收藏、锁定、加密导出导入及修改主密码。"
+  "Master-password unlock, CRUD, search, favorites, locking, encrypted export/import and master-password changes.": "支持主密码解锁、记录增删改查、搜索、收藏、锁定、加密导出导入及修改主密码。",
+  "Our design philosophy": "我们的设计理念",
+  "Secure. Small. Simple.": "安全。小巧。简洁。",
+  "Just a place to keep and maintain your passwords.": "专注一件事：记录和维护你的密码。",
+  "Secure: no network features.": "安全：舍弃联网功能。",
+  "No registration, online sign-in, online updates, cloud sync or telemetry. Move your vault only by exporting an encrypted file, copying it offline with USB or removable storage, and importing it on the other device.": "不提供注册、在线登录、在线升级、云同步或遥测。跨设备迁移只支持导出加密文件，通过 USB 或移动存储离线复制，再在另一台设备导入。",
+  "Small: native by design.": "小巧：坚持原生开发。",
+  "Rust on Windows. Kotlin on Android. Native interfaces with a shared Rust core, without a web UI, WebView or JavaScript runtime. Built with lower memory and CPU overhead and fewer runtime dependencies as goals.": "Windows 使用 Rust，Android 使用 Kotlin，原生界面共享 Rust 核心。不使用 Web 界面、WebView 或 JavaScript 运行时，以减少内存、CPU 开销和运行时依赖为目标。",
+  "Simple: passwords come first.": "简洁：只专注密码维护。",
+  "Add, edit, delete, find and copy password records. Lock your vault and keep encrypted backups. Every feature serves maintaining or protecting your passwords, with no unrelated tools or decorative extras.": "新增、编辑、删除、查找和复制密码记录，锁定密码库，保留加密备份。每项功能都服务于密码的维护或保护，不加入无关工具和花哨装饰。"
 }

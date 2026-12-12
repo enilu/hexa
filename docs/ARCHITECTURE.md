@@ -2,6 +2,14 @@
 
 Hexa has two native clients and a shared Rust core. It deliberately has no network transport, account backend or synchronization protocol.
 
+## Design boundaries
+
+The product follows three principles: **secure, small, simple**. See the [README design philosophy](../README.md#design-philosophy-secure-small-simple).
+
+- Network functionality is excluded by design, including registration/sign-in services, online upgrades, update checks and synchronization. Cross-device transfer is manual encrypted-file export/import over offline media, with confirmed replacement and no merge protocol.
+- Native Rust on Windows and Kotlin on Android keep web UI stacks and runtimes out of the applications. Minimize memory/CPU overhead and runtime dependencies; resource claims need measurements on a stated device and workload.
+- Keep the feature surface focused on maintaining password records and protecting the vault. A proposal must serve that scope; unrelated tools, visual effects or dependencies are not reasons to expand it.
+
 ## Components
 
 | Component | Responsibility |

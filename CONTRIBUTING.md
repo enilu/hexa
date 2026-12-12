@@ -2,6 +2,10 @@
 
 Thanks for helping keep Hexa small, understandable and offline.
 
+## Product scope
+
+Follow the [design philosophy](README.md#design-philosophy-secure-small-simple): secure, small, simple. Network features are intentionally excluded, including registration/sign-in services, online updates and synchronization. Device transfer stays with offline encrypted-file export/import. Keep native Rust/Kotlin clients focused on maintaining password records and protecting the vault, and consider memory, CPU and dependency costs before adding a feature. Unrelated tools and decorative effects are outside that purpose.
+
 ## Development
 
 Read [README.md](README.md), [AGENTS.md](AGENTS.md) and the [file format](docs/format-v1.md) before changing storage or security behavior. Native Windows development requires Windows/MSVC; the Rust core and locale tests can also run on Linux.

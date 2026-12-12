@@ -122,5 +122,14 @@
   "Introduce the Rust/GPUI Kit Windows interface and installer.": "Rust/GPUI Kit による Windows UI とインストーラーを導入。",
   "Add optional device-local Android pattern unlock with Keystore wrapping and persistent attempt limits.": "Android に任意の端末ローカルなパターン解除を追加。Keystore による保護と永続的な試行回数制限を実装。",
   "Initial native Windows/Android clients with a shared Rust vault core.": "Rust の保管庫コアを共有するネイティブ Windows・Android クライアントの初版。",
-  "Master-password unlock, CRUD, search, favorites, locking, encrypted export/import and master-password changes.": "マスターパスワードでの解除、レコードの作成・閲覧・編集・削除、検索、お気に入り、ロック、暗号化エクスポート・インポート、マスターパスワード変更に対応。"
+  "Master-password unlock, CRUD, search, favorites, locking, encrypted export/import and master-password changes.": "マスターパスワードでの解除、レコードの作成・閲覧・編集・削除、検索、お気に入り、ロック、暗号化エクスポート・インポート、マスターパスワード変更に対応。",
+  "Our design philosophy": "私たちの設計理念",
+  "Secure. Small. Simple.": "安全。軽量。シンプル。",
+  "Just a place to keep and maintain your passwords.": "パスワードの保存と管理に、ただ集中する。",
+  "Secure: no network features.": "安全：通信機能を持たない。",
+  "No registration, online sign-in, online updates, cloud sync or telemetry. Move your vault only by exporting an encrypted file, copying it offline with USB or removable storage, and importing it on the other device.": "登録、オンラインログイン、オンライン更新、クラウド同期、テレメトリは採用しません。端末間の移行は、暗号化ファイルを書き出し、USB や外部メディアでオフライン転送してから読み込む方法だけです。",
+  "Small: native by design.": "軽量：ネイティブでつくる。",
+  "Rust on Windows. Kotlin on Android. Native interfaces with a shared Rust core, without a web UI, WebView or JavaScript runtime. Built with lower memory and CPU overhead and fewer runtime dependencies as goals.": "Windows は Rust、Android は Kotlin。ネイティブ UI と共通の Rust コアを使い、Web UI、WebView、JavaScript ランタイムは使用しません。メモリ・CPU の負荷と実行時依存を抑えることが目標です。",
+  "Simple: passwords come first.": "シンプル：パスワード管理に集中。",
+  "Add, edit, delete, find and copy password records. Lock your vault and keep encrypted backups. Every feature serves maintaining or protecting your passwords, with no unrelated tools or decorative extras.": "パスワード記録の追加・編集・削除・検索・コピー、保管庫のロック、暗号化バックアップ。すべての機能はパスワードの管理と保護のために。無関係なツールや派手な装飾は加えません。"
 }

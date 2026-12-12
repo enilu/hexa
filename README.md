@@ -14,6 +14,14 @@ Hexa keeps passwords on your own devices. No account, server, cloud sync, teleme
 
 Windows client with synthetic demonstration records.
 
+## Design philosophy: secure, small, simple
+
+- **Secure by staying offline.** Network features are deliberately excluded: no account registration or online sign-in, online updates or update checks, cloud sync, telemetry, or network transfer. Moving a vault between devices means exporting an encrypted `.pvault` file, copying it offline with USB or removable storage, and importing it on the other device. Import replaces the destination vault after confirmation; it does not merge records.
+- **Small through native development.** Windows uses Rust / GPUI Kit; Android uses Kotlin / Jetpack Compose with a shared Rust core. The applications use no web UI, WebView, JavaScript engine or Node.js runtime. Low memory and CPU overhead and few runtime dependencies are design goals.
+- **Simple in scope.** Hexa is for recording and maintaining passwords. Adding, editing, deleting, finding and copying records, locking the vault, and encrypted backups serve that purpose. Unrelated features and visual embellishments do not. A feature should make that everyday task easier or protect the vault, rather than expand Hexa into a general-purpose platform.
+
+The offline boundary applies to the installed applications. The public website distributes information and downloads; obtaining source dependencies or a new installer is a separate, manual step outside the apps.
+
 ## Features
 
 - Master-password unlock without registration or a recovery service.
@@ -24,7 +32,7 @@ Windows client with synthetic demonstration records.
 - Encrypted `.pvault` export/import in both directions between Windows and Android.
 - English, Simplified Chinese and Japanese interfaces with a persistent language setting.
 
-Hexa is intentionally a local vault. Browser integration, OS autofill services, cloud sync and network-based transfer are not implemented.
+Hexa is intentionally a local vault. Cloud sync and network-based transfer are excluded by design. Browser integration and OS autofill services are outside the current scope.
 
 ## Platforms
 
