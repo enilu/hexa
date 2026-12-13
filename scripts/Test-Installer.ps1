@@ -2,7 +2,8 @@ param([string]$VerificationTag)
 $ErrorActionPreference = 'Stop'
 if (-not $VerificationTag) { throw 'Provide -VerificationTag for an isolated installer identity; production installations are never used for testing.' }
 $root = Split-Path -Parent $PSScriptRoot
-$setup = Join-Path $root 'dist\installer\Hexa-Setup-0.4.0-x64.exe'
+$version = [regex]::Match((Get-Content -LiteralPath (Join-Path $root 'Cargo.toml') -Raw), '(?m)^version\s*=\s*"([^"]+)"').Groups[1].Value
+$setup = Join-Path $root "dist\installer\Hexa-Setup-$version-x64.exe"
 $id = [Guid]::NewGuid().ToString('N')
 $sandbox = Join-Path $root "artifacts\verification\installer-$id"
 $app = Join-Path $sandbox 'app'
@@ -41,12 +42,12 @@ try {
         if ($shortcut.TargetPath -ne $exe -or $shortcut.IconLocation -notlike "$exe,*") { throw 'Incorrect shortcut target or icon' }
     }
     $entry = Get-ItemProperty -LiteralPath $registry
-    if ($entry.DisplayIcon -ne $exe -or $entry.DisplayVersion -ne '0.4.0') { throw 'Incorrect installed-app registration or icon' }
+    if ($entry.DisplayIcon -ne $exe -or $entry.DisplayVersion -ne $version) { throw 'Incorrect installed-app registration or icon' }
     Add-Type -AssemblyName System.Drawing
     $icon = [Drawing.Icon]::ExtractAssociatedIcon($exe)
     if ($null -eq $icon) { throw 'Executable has no icon' }
     try { $bitmap = $icon.ToBitmap(); try { $bitmap.Save((Join-Path $sandbox 'associated-icon.png')) } finally { $bitmap.Dispose() } } finally { $icon.Dispose() }
-    if ((Get-Item -LiteralPath $exe).VersionInfo.FileVersion -ne '0.4.0') { throw 'Missing executable version information' }
+    if ((Get-Item -LiteralPath $exe).VersionInfo.FileVersion -ne $version) { throw 'Missing executable version information' }
     $sentinel = Join-Path $app 'untracked-user-file.txt'
     Set-Content -LiteralPath $sentinel -Value 'Synthetic uninstall retention marker'
     # A second run must reuse its registered path/group and keep data/untracked files.

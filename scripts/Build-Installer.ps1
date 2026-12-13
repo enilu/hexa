@@ -1,6 +1,7 @@
 param([switch]$SkipAppBuild, [string]$Compiler)
 $ErrorActionPreference = 'Stop'
 $projectRoot = Split-Path -Parent $PSScriptRoot
+$version = [regex]::Match((Get-Content -LiteralPath (Join-Path $projectRoot 'Cargo.toml') -Raw), '(?m)^version\s*=\s*"([^"]+)"').Groups[1].Value
 Push-Location $projectRoot
 try {
     if (-not $SkipAppBuild) {
@@ -19,5 +20,5 @@ try {
     if (-not $Compiler -or -not (Test-Path -LiteralPath $Compiler)) { throw 'Install Inno Setup 6, or provide -Compiler with the path to ISCC.exe' }
     & $Compiler /Qp (Join-Path $projectRoot 'installer\windows\Hexa.iss')
     if ($LASTEXITCODE -ne 0) { throw 'Installer compilation failed' }
-    Get-Item (Join-Path $projectRoot 'dist\installer\Hexa-Setup-0.4.0-x64.exe') | Select-Object FullName, Length
+    Get-Item (Join-Path $projectRoot "dist\installer\Hexa-Setup-$version-x64.exe") | Select-Object FullName, Length
 } finally { Pop-Location }

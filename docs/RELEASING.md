@@ -40,7 +40,7 @@ For a signed release, supply these variables securely to the build process:
 | --- | --- |
 | `HEXA_KEYSTORE` | Absolute path to a private keystore outside the repository |
 | `HEXA_STORE_PASSWORD` | Keystore password |
-| `HEXA_KEY_ALIAS` | Existing release-key alias |
+| `HEXA_KEY_ALIAS` | Hexa release-key alias |
 | `HEXA_KEY_PASSWORD` | Key password |
 
 ```powershell
@@ -49,7 +49,7 @@ For a signed release, supply these variables securely to the build process:
 python scripts/verify_artifacts.py --platform android
 ```
 
-Keep using the existing certificate for updates to `cn.enilu.hexa`; changing it prevents an ordinary in-place upgrade. Back up signing material separately. Do not print secrets in build logs or attach a keystore, `.env`, DPAPI file or private certificate key to a release. The old personal Windows signing helper and its storage are intentionally outside this source tree.
+Version 0.1.0 establishes a new Hexa release certificate for `cn.enilu.hexa`. Its public certificate SHA-256 fingerprint is `fb132f2426f2a0128280ea73489980723aa7805c6c0493a57736ee9b485309db` (`CN=Hexa`). Keep using that certificate for subsequent updates; changing it prevents an ordinary in-place upgrade. Back up signing material separately. Do not print secrets in build logs or attach a keystore, `.env`, DPAPI file or private certificate key to a release. Private signing helpers and their storage remain outside this source tree.
 
 CI deliberately builds unsigned release APKs without secrets. Its `--allow-unsigned` audit checks offline/release invariants but reports that signature verification was not performed. This option is not a substitute for verifying a final signed APK.
 

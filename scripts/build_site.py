@@ -126,8 +126,7 @@ def inline(value):
 def changelog(releases, language):
     text = (ROOT / 'CHANGELOG.md').read_text(encoding='utf-8')
     output = []
-    titles = {'0.4.0': 'A new name. A wider welcome.', '0.3.0': 'Meet Hexa.',
-              '0.2.0': 'A native Windows experience.', '0.1.0': 'The first little vault.'}
+    titles = {'0.1.0': 'The first stable release.'}
     for section in re.split(r'^## ', text, flags=re.MULTILINE)[1:]:
         heading, _, body = section.partition('\n')
         match = re.match(r'(\d+\.\d+\.\d+(?:-[A-Za-z0-9.-]+)?)\b', heading)
@@ -180,6 +179,7 @@ def build_language(output, release, releases, windows, android, checksums, langu
     context.update(version=escape(version), release_status=tr('Preview release' if release['prerelease'] else 'Stable release', language),
                    release_date=date_label(release['published_at'], language), release_url=escape(release['html_url'], quote=True),
                    checksums_url=escape(checksums['browser_download_url'], quote=True), changes=changelog(releases, language))
+    context['current_changes_url'] = f'changelog/#v{version}' if f'id="v{version}"' in context['changes'] else escape(release['html_url'], quote=True)
     for platform, item in [('windows', windows), ('android', android)]:
         context.update({f'{platform}_url': escape(item['browser_download_url'], quote=True),
                         f'{platform}_name': escape(item['name']), f'{platform}_size': f'{item["size"] / 1048576:.2f} MiB',

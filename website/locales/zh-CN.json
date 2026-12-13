@@ -131,5 +131,12 @@
   "Rust on Windows. Kotlin on Android. Native interfaces with a shared Rust core, without a web UI, WebView or JavaScript runtime. Built with lower memory and CPU overhead and fewer runtime dependencies as goals.": "Windows 使用 Rust，Android 使用 Kotlin，原生界面共享 Rust 核心。不使用 Web 界面、WebView 或 JavaScript 运行时，以减少内存、CPU 开销和运行时依赖为目标。",
   "Simple: passwords come first.": "简洁：只专注密码维护。",
   "Add, edit, delete, find and copy password records. Lock your vault and keep encrypted backups. Every feature serves maintaining or protecting your passwords, with no unrelated tools or decorative extras.": "新增、编辑、删除、查找和复制密码记录，锁定密码库，保留加密备份。每项功能都服务于密码的维护或保护，不加入无关工具和花哨装饰。",
-  "Standardize the application name as Hexa / 赫克萨.": "将应用名称统一为 Hexa / 赫克萨。"
+  "Standardize the application name as Hexa / 赫克萨.": "将应用名称统一为 Hexa / 赫克萨。",
+  "The first stable release.": "首个正式版本。",
+  "First stable release for Windows and Android, with a shared encrypted offline vault.": "首个 Windows 和 Android 正式版，共享加密离线密码库。",
+  "Use Hexa installation and storage identities throughout, with Android package `cn.enilu.hexa`.": "统一使用 Hexa 安装与存储标识，Android 正式包名为 `cn.enilu.hexa`。",
+  "Keep the unlock screen focused on a master password, one action and a short slogan.": "精简解锁首页，保留主密码、单一操作和一句简短标语。",
+  "Provide English, Simplified Chinese and Japanese interfaces and website pages.": "应用与官网均提供英文、简体中文和日文。",
+  "Support local record management, vault locking and encrypted `.pvault` export/import without network features.": "支持本地密码维护、锁定和加密 `.pvault` 文件导入导出，不提供联网功能。",
+  "Release Windows installer and signed Android APK with published SHA-256 checksums.": "提供 Windows 安装程序、已签名 Android APK 与公开的 SHA-256 校验和。"
 }

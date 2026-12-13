@@ -3,7 +3,7 @@ members = ["crates/vault-core", "crates/vault-ffi", "crates/hexa-i18n", "apps/wi
 resolver = "2"
 
 [workspace.package]
-version = "0.4.0"
+version = "0.1.0"
 edition = "2021"
 license = "MIT"
 

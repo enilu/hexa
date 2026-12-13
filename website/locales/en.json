@@ -131,5 +131,12 @@
   "Rust on Windows. Kotlin on Android. Native interfaces with a shared Rust core, without a web UI, WebView or JavaScript runtime. Built with lower memory and CPU overhead and fewer runtime dependencies as goals.": "Rust on Windows. Kotlin on Android. Native interfaces with a shared Rust core, without a web UI, WebView or JavaScript runtime. Built with lower memory and CPU overhead and fewer runtime dependencies as goals.",
   "Simple: passwords come first.": "Simple: passwords come first.",
   "Add, edit, delete, find and copy password records. Lock your vault and keep encrypted backups. Every feature serves maintaining or protecting your passwords, with no unrelated tools or decorative extras.": "Add, edit, delete, find and copy password records. Lock your vault and keep encrypted backups. Every feature serves maintaining or protecting your passwords, with no unrelated tools or decorative extras.",
-  "Standardize the application name as Hexa / 赫克萨.": "Standardize the application name as Hexa / 赫克萨."
+  "Standardize the application name as Hexa / 赫克萨.": "Standardize the application name as Hexa / 赫克萨.",
+  "The first stable release.": "The first stable release.",
+  "First stable release for Windows and Android, with a shared encrypted offline vault.": "First stable release for Windows and Android, with a shared encrypted offline vault.",
+  "Use Hexa installation and storage identities throughout, with Android package `cn.enilu.hexa`.": "Use Hexa installation and storage identities throughout, with Android package `cn.enilu.hexa`.",
+  "Keep the unlock screen focused on a master password, one action and a short slogan.": "Keep the unlock screen focused on a master password, one action and a short slogan.",
+  "Provide English, Simplified Chinese and Japanese interfaces and website pages.": "Provide English, Simplified Chinese and Japanese interfaces and website pages.",
+  "Support local record management, vault locking and encrypted `.pvault` export/import without network features.": "Support local record management, vault locking and encrypted `.pvault` export/import without network features.",
+  "Release Windows installer and signed Android APK with published SHA-256 checksums.": "Release Windows installer and signed Android APK with published SHA-256 checksums."
 }
