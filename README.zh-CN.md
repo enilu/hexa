@@ -66,11 +66,11 @@ Windows 快捷键：`Ctrl+N` 新增，`Ctrl+S` 保存，`Ctrl+L` 锁定，`Esc` 
 
 ### 数据与升级
 
-- Windows：`%LOCALAPPDATA%\Qimi\personal.pvault`，沿用旧目录以保持兼容。语言设置单独保存在旁边的 `ui-language` 文件中。
+- Windows：`%LOCALAPPDATA%\Hexa\personal.pvault`。语言设置单独保存在旁边的 `ui-language` 文件中。
 - Android：应用私有目录，卸载会删除数据和本机手势凭据，卸载前请导出备份。
 - Windows 安装版只为当前用户安装，可创建开始菜单和桌面入口；卸载保留密码本目录。
 
-应用旧称 Qimi / 栖密。Windows 安装器 ID、Android 包名 `com.qimi.vault`、签名和 Keystore 标识保留，支持旧版覆盖升级。切换语言不会改变密码记录内容或文件加密方式。
+Windows 安装器 ID 为 `Hexa.PersonalVault`，Android 包名为 `cn.enilu.hexa`。此前使用其他标识安装的版本属于独立应用：请先从旧版导出加密 `.pvault` 备份，再在 Hexa 中导入，核对记录后再自行移除旧版。手势凭据不能跨应用迁移，导入后需重新启用手势解锁。新版不会自动移动或删除现有数据。切换语言不改变记录内容或加密方式。
 
 ## 源码构建
 

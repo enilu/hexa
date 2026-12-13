@@ -3,10 +3,7 @@
 #define AppName "Hexa"
 #endif
 #ifndef AppIdentity
-#define AppIdentity "Qimi.PersonalVault"
-#endif
-#ifndef LegacyName
-#define LegacyName "栖密 Qimi"
+#define AppIdentity "Hexa.PersonalVault"
 #endif
 #ifndef OutputName
 #define OutputName "Hexa-Setup-" + AppVersion + "-x64"
@@ -58,13 +55,13 @@ Name: "japanese"; MessagesFile: "compiler:Languages\Japanese.isl"
 [CustomMessages]
 chinesesimp.DesktopShortcut=创建桌面快捷方式
 chinesesimp.ShortcutDescription=Hexa（赫克萨）· 完全离线密码本
-chinesesimp.RunQimi=立即打开 Hexa
+chinesesimp.RunHexa=立即打开 Hexa
 english.DesktopShortcut=Create a desktop shortcut
 english.ShortcutDescription=Hexa - Offline password vault
-english.RunQimi=Open Hexa
+english.RunHexa=Open Hexa
 japanese.DesktopShortcut=デスクトップにショートカットを作成
 japanese.ShortcutDescription=Hexa - オフラインのパスワード保管庫
-japanese.RunQimi=Hexa を開く
+japanese.RunHexa=Hexa を開く
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:DesktopShortcut}"; GroupDescription: "{cm:AdditionalIcons}"
@@ -83,13 +80,7 @@ Name: "{group}\{#AppName}"; Filename: "{app}\Hexa.exe"; WorkingDir: "{app}"; Ico
 Name: "{autodesktop}\{#AppName}"; Filename: "{app}\Hexa.exe"; WorkingDir: "{app}"; IconFilename: "{app}\Hexa.exe"; Comment: "{cm:ShortcutDescription}"; Tasks: desktopicon
 
 [InstallDelete]
-; Exact legacy application files/links only. Never recurse into data directories.
-Type: files; Name: "{app}\Qimi.exe"
-Type: files; Name: "{app}\qimi.ico"
-Type: files; Name: "{userdesktop}\{#LegacyName}.lnk"
-Type: files; Name: "{userprograms}\{#LegacyName}\{#LegacyName}.lnk"
-Type: dirifempty; Name: "{userprograms}\{#LegacyName}"
-
+; Remove only obsolete Hexa shortcuts. Never recurse into data directories.
 #if AppName == "Hexa"
 Type: files; Name: "{userdesktop}\Hexa（赫克萨）.lnk"
 Type: files; Name: "{userprograms}\Hexa（赫克萨）\Hexa（赫克萨）.lnk"
@@ -97,7 +88,7 @@ Type: dirifempty; Name: "{userprograms}\Hexa（赫克萨）"
 #endif
 
 [Run]
-Filename: "{app}\Hexa.exe"; Description: "{cm:RunQimi}"; Flags: nowait postinstall skipifsilent unchecked
+Filename: "{app}\Hexa.exe"; Description: "{cm:RunHexa}"; Flags: nowait postinstall skipifsilent unchecked
 
 ; Intentionally no [UninstallDelete] or user-data registry entries.
 ; Uninstall removes tracked application files/shortcuts only, never the vault.

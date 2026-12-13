@@ -4,10 +4,10 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 android {
-    namespace = "com.qimi.vault"
+    namespace = "cn.enilu.hexa"
     compileSdk = 35
     defaultConfig {
-        applicationId = "com.qimi.vault"
+        applicationId = "cn.enilu.hexa"
         minSdk = 29
         targetSdk = 35
         versionCode = 4

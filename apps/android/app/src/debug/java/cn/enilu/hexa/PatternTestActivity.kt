@@ -1,4 +1,4 @@
-package com.qimi.vault
+package cn.enilu.hexa
 
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent

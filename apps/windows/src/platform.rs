@@ -51,7 +51,7 @@ unsafe extern "system" fn events(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -
 pub fn watch(engine: &Arc<Mutex<Vault>>) {
     let _ = ENGINE.set(Arc::downgrade(engine));
     std::thread::spawn(|| unsafe {
-        let name = wide("QimiSessionEvents");
+        let name = wide("HexaSessionEvents");
         let instance = GetModuleHandleW(null());
         let wc = WNDCLASSW {
             lpfnWndProc: Some(events),

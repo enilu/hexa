@@ -1,4 +1,4 @@
-package com.qimi.vault
+package cn.enilu.hexa
 
 import android.app.KeyguardManager
 import android.content.Context
@@ -21,10 +21,10 @@ import javax.crypto.spec.GCMParameterSpec
  * No master password, gesture, or plaintext vault key is stored here.
  */
 internal class GestureStore(context: Context, directory: File = context.filesDir,
-                            private val alias: String = "qimi.gesture.v1") {
+                            private val alias: String = "hexa.gesture.v1") {
     private val keyguard = context.getSystemService(KeyguardManager::class.java)
     private val file = AtomicFile(File(directory, "gesture-unlock.bin"))
-    private val aad = "Qimi device gesture v1".toByteArray(Charsets.UTF_8)
+    private val aad = "Hexa device gesture v1".toByteArray(Charsets.UTF_8)
     private fun keys() = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
     private data class State(val failures: Int, val nonce: ByteArray, val ciphertext: ByteArray)
 

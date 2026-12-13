@@ -117,7 +117,6 @@
   "Add GitHub CI, contribution/security guidance, issue templates and release documentation.": "GitHub CI、貢献・セキュリティガイド、Issue テンプレート、リリース文書を追加。",
   "Separate historical prototypes, development evidence, caches and binary releases from the source repository.": "過去の試作、開発検証資料、キャッシュ、リリースバイナリをソースリポジトリから分離。",
   "Preserve the v1 vault format, existing data paths, Android package ID/signing identity and device-local gesture credentials.": "v1 保管庫形式、既存のデータパス、Android のパッケージ ID・署名、端末固有のパターン認証情報を維持。",
-  "Rename the application from Qimi / 栖密 to Hexa / 赫克萨.": "アプリ名を Qimi / 栖密 から Hexa / 赫克萨 に変更。",
   "Update Windows and Android display names, installers and shortcuts.": "Windows・Android の表示名、インストーラー、ショートカットを更新。",
   "Introduce the Rust/GPUI Kit Windows interface and installer.": "Rust/GPUI Kit による Windows UI とインストーラーを導入。",
   "Add optional device-local Android pattern unlock with Keystore wrapping and persistent attempt limits.": "Android に任意の端末ローカルなパターン解除を追加。Keystore による保護と永続的な試行回数制限を実装。",
@@ -131,5 +130,6 @@
   "Small: native by design.": "軽量：ネイティブでつくる。",
   "Rust on Windows. Kotlin on Android. Native interfaces with a shared Rust core, without a web UI, WebView or JavaScript runtime. Built with lower memory and CPU overhead and fewer runtime dependencies as goals.": "Windows は Rust、Android は Kotlin。ネイティブ UI と共通の Rust コアを使い、Web UI、WebView、JavaScript ランタイムは使用しません。メモリ・CPU の負荷と実行時依存を抑えることが目標です。",
   "Simple: passwords come first.": "シンプル：パスワード管理に集中。",
-  "Add, edit, delete, find and copy password records. Lock your vault and keep encrypted backups. Every feature serves maintaining or protecting your passwords, with no unrelated tools or decorative extras.": "パスワード記録の追加・編集・削除・検索・コピー、保管庫のロック、暗号化バックアップ。すべての機能はパスワードの管理と保護のために。無関係なツールや派手な装飾は加えません。"
+  "Add, edit, delete, find and copy password records. Lock your vault and keep encrypted backups. Every feature serves maintaining or protecting your passwords, with no unrelated tools or decorative extras.": "パスワード記録の追加・編集・削除・検索・コピー、保管庫のロック、暗号化バックアップ。すべての機能はパスワードの管理と保護のために。無関係なツールや派手な装飾は加えません。",
+  "Standardize the application name as Hexa / 赫克萨.": "アプリ名を Hexa / 赫克萨 に統一。"
 }

@@ -46,20 +46,20 @@ def generated_files():
             lines.append(f'    <string name="{key}" formatted="false">{escape(value)}</string>')
         lines += ['</resources>']
         files[ROOT/f'apps/android/app/src/main/res/{directory}/strings.xml'] = '\n'.join(lines)+'\n'
-    kotlin = ['// Generated. Edit locales/*.json instead.', 'package com.qimi.vault',
+    kotlin = ['// Generated. Edit locales/*.json instead.', 'package cn.enilu.hexa',
               'internal fun stringResourceId(key: String): Int = when (key) {']
     kotlin += [f'    "{key}" -> R.string.{key}' for key in keys]
     kotlin += ['    else -> error("Unknown translation key: $key")', '}']
-    files[ROOT/'apps/android/app/src/main/java/com/qimi/vault/GeneratedStrings.kt'] = '\n'.join(kotlin)+'\n'
+    files[ROOT/'apps/android/app/src/main/java/cn/enilu/hexa/GeneratedStrings.kt'] = '\n'.join(kotlin)+'\n'
     # Only known error messages are looked up; record text is never sent here.
     mapping = {catalogs[lang][key]: key for lang in LANGUAGES for key in reversed(keys)}
-    kotlin = ['// Generated. Edit locales/*.json instead.', 'package com.qimi.vault',
+    kotlin = ['// Generated. Edit locales/*.json instead.', 'package cn.enilu.hexa',
               'internal fun messageResourceKey(message: String): String? = when (message) {']
     for value, key in sorted(mapping.items()):
         escaped = json.dumps(value, ensure_ascii=False).replace('$', '\\$')
         kotlin.append(f'    {escaped} -> "{key}"')
     kotlin += ['    else -> null', '}']
-    files[ROOT/'apps/android/app/src/main/java/com/qimi/vault/GeneratedMessages.kt'] = '\n'.join(kotlin)+'\n'
+    files[ROOT/'apps/android/app/src/main/java/cn/enilu/hexa/GeneratedMessages.kt'] = '\n'.join(kotlin)+'\n'
     return files, len(keys)
 
 def main():

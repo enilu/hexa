@@ -76,6 +76,7 @@ def android(report, apk, allow_unsigned):
     manifest = run(tools/('aapt'+suffix),'dump','xmltree',apk,'AndroidManifest.xml')
     permissions = run(tools/('aapt'+suffix),'dump','permissions',apk)
     badging = run(tools/('aapt'+suffix),'dump','badging',apk)
+    assert "package: name='cn.enilu.hexa' " in badging, 'Unexpected release application ID'
     for name in ['INTERNET','ACCESS_NETWORK_STATE','ACCESS_WIFI_STATE']:
         assert 'android.permission.'+name not in permissions
     for name in ['InitializationProvider','EmojiCompatInitializer','InteropProbeActivity','PatternTestActivity']:
@@ -108,6 +109,7 @@ def android(report, apk, allow_unsigned):
     assert any('/arm64-v8a/' in entry['name'] for entry in libraries)
     assert any('/x86_64/' in entry['name'] for entry in libraries)
     report['checks'].update(android_no_network_permissions=True, android_backup_disabled=True, android_release_only=True,
+                            android_application_id_hexa=True,
                             android_no_downloadable_font_initializer=True, android_no_debug_fixtures=True,
                             android_signature_verified=signature_valid, apk_and_elf_16k_alignment=True)
     report['libraries'] = libraries

@@ -1,5 +1,5 @@
 // Generated. Edit locales/*.json instead.
-package com.qimi.vault
+package cn.enilu.hexa
 internal fun stringResourceId(key: String): Int = when (key) {
     "ui_000_hexa_blocks_network_access" -> R.string.ui_000_hexa_blocks_network_access
     "ui_001_enter_master_password" -> R.string.ui_001_enter_master_password

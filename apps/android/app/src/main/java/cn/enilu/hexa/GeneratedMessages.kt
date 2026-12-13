@@ -1,5 +1,5 @@
 // Generated. Edit locales/*.json instead.
-package com.qimi.vault
+package cn.enilu.hexa
 internal fun messageResourceKey(message: String): String? = when (message) {
     ".pvault ファイルで端末の保管庫を置き換え" -> "ui_169_import_a_pvault_file_to_replace_the_local"
     ".pvault ファイルで端末の全記録を置き換え" -> "ui_091_import_a_pvault_file_and_replace_all_local"

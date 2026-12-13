@@ -117,7 +117,6 @@
   "Add GitHub CI, contribution/security guidance, issue templates and release documentation.": "Add GitHub CI, contribution/security guidance, issue templates and release documentation.",
   "Separate historical prototypes, development evidence, caches and binary releases from the source repository.": "Separate historical prototypes, development evidence, caches and binary releases from the source repository.",
   "Preserve the v1 vault format, existing data paths, Android package ID/signing identity and device-local gesture credentials.": "Preserve the v1 vault format, existing data paths, Android package ID/signing identity and device-local gesture credentials.",
-  "Rename the application from Qimi / 栖密 to Hexa / 赫克萨.": "Rename the application from Qimi / 栖密 to Hexa / 赫克萨.",
   "Update Windows and Android display names, installers and shortcuts.": "Update Windows and Android display names, installers and shortcuts.",
   "Introduce the Rust/GPUI Kit Windows interface and installer.": "Introduce the Rust/GPUI Kit Windows interface and installer.",
   "Add optional device-local Android pattern unlock with Keystore wrapping and persistent attempt limits.": "Add optional device-local Android pattern unlock with Keystore wrapping and persistent attempt limits.",
@@ -131,5 +130,6 @@
   "Small: native by design.": "Small: native by design.",
   "Rust on Windows. Kotlin on Android. Native interfaces with a shared Rust core, without a web UI, WebView or JavaScript runtime. Built with lower memory and CPU overhead and fewer runtime dependencies as goals.": "Rust on Windows. Kotlin on Android. Native interfaces with a shared Rust core, without a web UI, WebView or JavaScript runtime. Built with lower memory and CPU overhead and fewer runtime dependencies as goals.",
   "Simple: passwords come first.": "Simple: passwords come first.",
-  "Add, edit, delete, find and copy password records. Lock your vault and keep encrypted backups. Every feature serves maintaining or protecting your passwords, with no unrelated tools or decorative extras.": "Add, edit, delete, find and copy password records. Lock your vault and keep encrypted backups. Every feature serves maintaining or protecting your passwords, with no unrelated tools or decorative extras."
+  "Add, edit, delete, find and copy password records. Lock your vault and keep encrypted backups. Every feature serves maintaining or protecting your passwords, with no unrelated tools or decorative extras.": "Add, edit, delete, find and copy password records. Lock your vault and keep encrypted backups. Every feature serves maintaining or protecting your passwords, with no unrelated tools or decorative extras.",
+  "Standardize the application name as Hexa / 赫克萨.": "Standardize the application name as Hexa / 赫克萨."
 }

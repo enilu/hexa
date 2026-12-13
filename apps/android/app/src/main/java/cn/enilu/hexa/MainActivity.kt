@@ -1,4 +1,4 @@
-package com.qimi.vault
+package cn.enilu.hexa
 
 import android.app.Application
 import android.content.ClipData

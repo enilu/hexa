@@ -50,6 +50,10 @@ def main():
     version = cargo['workspace']['package']['version']
     gradle = (ROOT/'apps/android/app/build.gradle.kts').read_text(encoding='utf-8')
     installer = (ROOT/'installer/windows/Hexa.iss').read_text(encoding='utf-8')
+    if 'namespace = "cn.enilu.hexa"' not in gradle or 'applicationId = "cn.enilu.hexa"' not in gradle:
+        errors.append('Android source namespace and application ID must use the Hexa identity')
+    if '#define AppIdentity "Hexa.PersonalVault"' not in installer:
+        errors.append('Windows installer must use the Hexa application identity')
     if f'versionName = "{version}"' not in gradle or f'#define AppVersion "{version}"' not in installer:
         errors.append('Windows, Android and installer versions differ')
     for readme in ['README.md', 'README.zh-CN.md', 'README.ja.md']:

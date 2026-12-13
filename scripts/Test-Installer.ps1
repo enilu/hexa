@@ -8,7 +8,7 @@ $sandbox = Join-Path $root "artifacts\verification\installer-$id"
 $app = Join-Path $sandbox 'app'
 $data = Join-Path $sandbox 'data'
 $group = 'Hexa'
-$registry = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Qimi.PersonalVault_is1'
+$registry = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Hexa.PersonalVault_is1'
 $desktop = Join-Path ([Environment]::GetFolderPath('Desktop')) 'Hexa.lnk'
 $menu = Join-Path ([Environment]::GetFolderPath('Programs')) "$group\Hexa.lnk"
 if ($VerificationTag) {
@@ -22,18 +22,6 @@ if ($VerificationTag) {
 if ((Test-Path $registry) -or (Test-Path -LiteralPath $desktop) -or (Test-Path -LiteralPath $menu)) { throw 'Existing install or same-name shortcut: refusing to modify it for verification' }
 New-Item -ItemType Directory -Path $data -Force | Out-Null
 Copy-Item -LiteralPath (Join-Path $root 'tests\fixtures\windows.pvault') -Destination (Join-Path $data 'personal.pvault')
-if ($VerificationTag) {
-    $legacyName = "Qimi-Verification-$VerificationTag"
-    $legacyDesktop = Join-Path ([Environment]::GetFolderPath('Desktop')) "$legacyName.lnk"
-    $legacyFolder = Join-Path ([Environment]::GetFolderPath('Programs')) $legacyName
-    if ((Test-Path -LiteralPath $legacyDesktop) -or (Test-Path -LiteralPath $legacyFolder)) { throw 'Legacy verification link already exists' }
-    New-Item -ItemType Directory -Path $app,$legacyFolder -Force | Out-Null
-    Copy-Item -LiteralPath (Join-Path $root 'dist\windows\Hexa.exe') -Destination (Join-Path $app 'Qimi.exe')
-    $legacyShell = New-Object -ComObject WScript.Shell
-    foreach ($link in @($legacyDesktop, (Join-Path $legacyFolder "$legacyName.lnk"))) {
-        $shortcut = $legacyShell.CreateShortcut($link); $shortcut.TargetPath = Join-Path $app 'Qimi.exe'; $shortcut.Save()
-    }
-}
 $originalDataHash = (Get-FileHash -LiteralPath (Join-Path $data 'personal.pvault')).Hash
 function Run-InstallerProcess([string]$Path, [string[]]$Arguments) {
     $process = Start-Process -FilePath $Path -ArgumentList $Arguments -WindowStyle Hidden -PassThru
@@ -45,7 +33,6 @@ function Run-InstallerProcess([string]$Path, [string[]]$Arguments) {
 try {
     Run-InstallerProcess $setup @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/SP-',"/DIR=`"$app`"", '/TASKS=desktopicon', "/LOG=`"$sandbox\install.log`"")
     $exe = Join-Path $app 'Hexa.exe'
-    if ($VerificationTag -and ((Test-Path -LiteralPath (Join-Path $app 'Qimi.exe')) -or (Test-Path -LiteralPath $legacyDesktop) -or (Test-Path -LiteralPath $legacyFolder))) { throw 'Legacy branded files/links were not removed' }
     if ((Get-FileHash -LiteralPath $exe).Hash -ne (Get-FileHash -LiteralPath (Join-Path $root 'dist\windows\Hexa.exe')).Hash) { throw 'Installed payload differs from verified executable' }
     if (-not (Test-Path -LiteralPath $menu) -or -not (Test-Path -LiteralPath $desktop)) { throw 'Missing Start Menu or desktop shortcut' }
     $shell = New-Object -ComObject WScript.Shell
@@ -81,7 +68,6 @@ try {
         UninstallRemovesTrackedFilesAndShortcuts = $true
         SyntheticVaultAndUntrackedFilePreserved = $true
         IsolatedInstallerIdentity = [bool]$VerificationTag
-        LegacyBrandCleanup = [bool]$VerificationTag
         TestDirectory = $sandbox
     } | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $root 'artifacts\verification\installer-test.json') -Encoding utf8
     Get-Content -LiteralPath (Join-Path $root 'artifacts\verification\installer-test.json')

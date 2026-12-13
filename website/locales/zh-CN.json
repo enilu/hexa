@@ -117,7 +117,6 @@
   "Add GitHub CI, contribution/security guidance, issue templates and release documentation.": "添加 GitHub CI、贡献与安全指南、问题模板及发布文档。",
   "Separate historical prototypes, development evidence, caches and binary releases from the source repository.": "将历史原型、开发验证资料、缓存与二进制发布包从源码仓库分离。",
   "Preserve the v1 vault format, existing data paths, Android package ID/signing identity and device-local gesture credentials.": "保留 v1 密码库格式、现有数据路径、Android 包名与签名身份，以及设备本地手势凭据。",
-  "Rename the application from Qimi / 栖密 to Hexa / 赫克萨.": "将应用从 Qimi / 栖密重命名为 Hexa / 赫克萨。",
   "Update Windows and Android display names, installers and shortcuts.": "更新 Windows 与 Android 的显示名称、安装程序和快捷方式。",
   "Introduce the Rust/GPUI Kit Windows interface and installer.": "引入基于 Rust/GPUI Kit 的 Windows 界面与安装程序。",
   "Add optional device-local Android pattern unlock with Keystore wrapping and persistent attempt limits.": "添加可选的 Android 本地手势解锁，使用 Keystore 封装，并持久保存尝试次数限制。",
@@ -131,5 +130,6 @@
   "Small: native by design.": "小巧：坚持原生开发。",
   "Rust on Windows. Kotlin on Android. Native interfaces with a shared Rust core, without a web UI, WebView or JavaScript runtime. Built with lower memory and CPU overhead and fewer runtime dependencies as goals.": "Windows 使用 Rust，Android 使用 Kotlin，原生界面共享 Rust 核心。不使用 Web 界面、WebView 或 JavaScript 运行时，以减少内存、CPU 开销和运行时依赖为目标。",
   "Simple: passwords come first.": "简洁：只专注密码维护。",
-  "Add, edit, delete, find and copy password records. Lock your vault and keep encrypted backups. Every feature serves maintaining or protecting your passwords, with no unrelated tools or decorative extras.": "新增、编辑、删除、查找和复制密码记录，锁定密码库，保留加密备份。每项功能都服务于密码的维护或保护，不加入无关工具和花哨装饰。"
+  "Add, edit, delete, find and copy password records. Lock your vault and keep encrypted backups. Every feature serves maintaining or protecting your passwords, with no unrelated tools or decorative extras.": "新增、编辑、删除、查找和复制密码记录，锁定密码库，保留加密备份。每项功能都服务于密码的维护或保护，不加入无关工具和花哨装饰。",
+  "Standardize the application name as Hexa / 赫克萨.": "将应用名称统一为 Hexa / 赫克萨。"
 }

@@ -2001,7 +2001,7 @@ fn start() -> anyhow::Result<()> {
     let home = std::env::var_os("LOCALAPPDATA")
         .map(PathBuf::from)
         .ok_or_else(|| anyhow::anyhow!(tr("ui_108_cannot_locate_the_local_app_data_directory")))?;
-    let mut dir = home.join("Qimi");
+    let mut dir = home.join("Hexa");
     #[cfg(feature = "ui-review")]
     let mut review_dir = None;
     let mut args = std::env::args_os().skip(1);

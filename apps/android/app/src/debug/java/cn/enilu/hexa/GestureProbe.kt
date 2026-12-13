@@ -1,4 +1,4 @@
-package com.qimi.vault
+package cn.enilu.hexa
 
 import android.content.Context
 import java.io.File
@@ -10,7 +10,7 @@ internal fun runGestureChecks(context: Context): String {
     val id = System.nanoTime()
     val directory = File(context.filesDir, "gesture-test-$id").apply { mkdirs() }
     val path = File(directory, "synthetic.pvault")
-    val store = GestureStore(context, directory, "qimi.gesture.test.$id")
+    val store = GestureStore(context, directory, "hexa.gesture.test.$id")
     val master = "synthetic gesture master 123456"
     val pattern = "012543678"
     var vault = VaultSession(path.absolutePath)
@@ -27,12 +27,12 @@ internal fun runGestureChecks(context: Context): String {
         check(!stored.contentEquals(token))
         vault.lock(); vault.close()
         vault = VaultSession(path.absolutePath) // Real native session recreation, not just hiding UI.
-        val reopened = GestureStore(context, directory, "qimi.gesture.test.$id")
+        val reopened = GestureStore(context, directory, "hexa.gesture.test.$id")
         repeat(2) {
             check(runCatching { vault.unlockGesture(reopened.beginAttempt(), "036741258") }.isFailure)
             check(runCatching { vault.summaries() }.isFailure)
         }
-        check(GestureStore(context, directory, "qimi.gesture.test.$id").remaining() == 3)
+        check(GestureStore(context, directory, "hexa.gesture.test.$id").remaining() == 3)
         vault.unlockGesture(reopened.beginAttempt(), pattern); reopened.succeeded()
         check(vault.summaries().single().title == "Synthetic")
         check(reopened.remaining() == 5)

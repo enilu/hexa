@@ -1,4 +1,4 @@
-package com.qimi.vault
+package cn.enilu.hexa
 
 import android.app.Activity
 import android.content.ComponentName
@@ -13,7 +13,7 @@ class InteropProbeActivity : Activity() {
         if (intent.getBooleanExtra("ui_tests", false)) {
             // Launch our same-signature instrumentation inside Android, avoiding
             // MuMu's broken root-shell app_process/JVM. No production code path.
-            val args = Bundle().apply { putString("listener", "com.qimi.vault.ProbeTestListener") }
+            val args = Bundle().apply { putString("listener", "cn.enilu.hexa.ProbeTestListener") }
             val started = startInstrumentation(ComponentName(packageName + ".test", "androidx.test.runner.AndroidJUnitRunner"), null, args)
             if (!started) File(filesDir, "gesture-instrumentation-result.txt").writeText("FAIL: instrumentation did not start\n")
             finish()

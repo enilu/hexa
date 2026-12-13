@@ -48,16 +48,16 @@ Both clients support `system`, `en`, `zh-CN` and `ja`. Unsupported system langua
 
 Only literal UI messages and known operation errors pass through translation. Record text is rendered directly. Placeholder values are substituted once and are never interpreted as another template. Switching languages updates labels and placeholders without clearing entered field values.
 
-## Compatibility identifiers
+## Storage and installation identities
 
-The project formerly used Qimi / 栖密. Keep these identifiers stable:
+- Windows data directory `%LOCALAPPDATA%\Hexa` and installer ID `Hexa.PersonalVault`.
+- Android application ID and Kotlin namespace `cn.enilu.hexa`; debug tests use `cn.enilu.hexa.testbed`.
+- Android gesture key alias `hexa.gesture.v1` and wrapping AAD `Hexa device gesture v1`.
+- Existing v1 `.pvault` magic, schema and cryptographic semantics remain unchanged.
 
-- Windows data directory `%LOCALAPPDATA%\Qimi` and installer ID `Qimi.PersonalVault`.
-- Android application ID `com.qimi.vault`, main activity package and release certificate.
-- Android gesture key alias, wrapper AAD and private filenames.
-- v1 `.pvault` magic, schema and cryptographic semantics.
+An earlier application identity is a separate installation. Move records by exporting an encrypted `.pvault` file in the earlier app and importing it in Hexa after master-password verification and replacement confirmation. Keep the earlier installation and backups until the imported records have been checked. Device-bound gesture credentials and preferences are not migrated; enable pattern unlock again after import. No app data, installation or saved key is automatically moved or deleted.
 
-Renaming the repository/Cargo binary to `hexa` does not rename these persistent identifiers. A breaking file-format change needs a new version, migration path and cross-platform test vectors.
+A breaking file-format change needs a new version, migration path and cross-platform test vectors.
 
 ## Offline boundary
 

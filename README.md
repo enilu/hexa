@@ -73,12 +73,12 @@ Changing the current master password does not change old backups. Keep backups o
 
 ### Local data and upgrades
 
-- Windows vault: `%LOCALAPPDATA%\Qimi\personal.pvault`. The legacy directory name remains for compatibility.
+- Windows vault: `%LOCALAPPDATA%\Hexa\personal.pvault`.
 - Windows language preference: `ui-language` beside the vault, separate from encrypted exports.
 - Android: app-private storage. Uninstalling removes local data and device-bound gesture credentials.
 - Windows installer: current-user install, Start Menu entry and optional desktop shortcut. Uninstall preserves the vault directory.
 
-The project was named Qimi / 栖密 before Hexa. The Windows installer ID, Android package `com.qimi.vault`, signing identity and gesture Keystore identifiers remain stable so existing installations can upgrade. Language selection never changes stored record text or file encryption.
+Windows uses installer ID `Hexa.PersonalVault`; Android uses package `cn.enilu.hexa`. A build installed under an earlier identity remains a separate app: export an encrypted `.pvault` backup from it, import the backup in Hexa, and check the records before removing the earlier installation. Re-enable pattern unlock in Hexa; device-bound credentials do not transfer. Existing data is never automatically moved or deleted. Language selection does not change record text or file encryption.
 
 ## Build from source
 

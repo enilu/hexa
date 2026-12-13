@@ -11,7 +11,7 @@
 
 ## 0.3.0
 
-- Rename the application from Qimi / 栖密 to Hexa / 赫克萨.
+- Standardize the application name as Hexa / 赫克萨.
 - Update Windows and Android display names, installers and shortcuts.
 
 ## 0.2.0

@@ -24,7 +24,7 @@ Use a disposable installer identity when testing installation, upgrade and unins
 
 ```powershell
 $tag = [guid]::NewGuid().ToString('N')
-ISCC.exe /Qp "/DAppIdentity=Hexa.Verification.$tag" "/DAppName=Hexa-Verification-$tag" "/DLegacyName=Qimi-Verification-$tag" "/DOutputName=Hexa-Verify-$tag" installer/windows/Hexa.iss
+ISCC.exe /Qp "/DAppIdentity=Hexa.Verification.$tag" "/DAppName=Hexa-Verification-$tag" "/DOutputName=Hexa-Verify-$tag" installer/windows/Hexa.iss
 ./scripts/Test-Installer.ps1 -VerificationTag $tag
 ```
 
@@ -32,7 +32,7 @@ The script checks desktop/Start Menu icons, installed-app registration, upgrade,
 
 ## Android release signing
 
-`Build-Android.ps1` defaults to a debug build with the independent package ID `com.qimi.vault.testbed`. A release without signing environment variables produces `dist/android/Hexa-unsigned.apk`, which must be signed before distribution.
+`Build-Android.ps1` defaults to a debug build with the independent package ID `cn.enilu.hexa.testbed`. A release without signing environment variables produces `dist/android/Hexa-unsigned.apk`, which must be signed before distribution.
 
 For a signed release, supply these variables securely to the build process:
 
@@ -49,7 +49,7 @@ For a signed release, supply these variables securely to the build process:
 python scripts/verify_artifacts.py --platform android
 ```
 
-Keep using the existing certificate for updates to `com.qimi.vault`; changing it prevents an ordinary in-place upgrade. Back up signing material separately. Do not print secrets in build logs or attach a keystore, `.env`, DPAPI file or private certificate key to a release. The old personal Windows signing helper and its storage are intentionally outside this source tree.
+Keep using the existing certificate for updates to `cn.enilu.hexa`; changing it prevents an ordinary in-place upgrade. Back up signing material separately. Do not print secrets in build logs or attach a keystore, `.env`, DPAPI file or private certificate key to a release. The old personal Windows signing helper and its storage are intentionally outside this source tree.
 
 CI deliberately builds unsigned release APKs without secrets. Its `--allow-unsigned` audit checks offline/release invariants but reports that signature verification was not performed. This option is not a substitute for verifying a final signed APK.
 
