@@ -52,6 +52,8 @@ Install the Windows setup EXE or the signed Android APK from a maintainer-publis
 3. Export an encrypted backup before moving devices or uninstalling Android.
 4. Select **Settings → Language** to choose English, 简体中文, 日本語 or the system default. The lock screen also offers this selector. Unsupported system languages fall back to English; system file pickers follow the OS language.
 
+The unlock screen keeps the master-password field and unlock action in focus. Use the top-right language selector to change language, or **More → Restore from backup** to import a local encrypted file. Password-creation guidance appears only when creating a vault.
+
 Windows shortcuts: `Ctrl+N` add, `Ctrl+S` save, `Ctrl+L` lock, `Esc` return. Idle lock defaults to five minutes; the timeout setting applies to the current session.
 
 ### Android pattern unlock

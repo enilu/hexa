@@ -215,12 +215,19 @@ internal fun stringResourceId(key: String): Int = when (key) {
     "ui_211_pattern_cannot_skip_an_unvisited_middle_do" -> R.string.ui_211_pattern_cannot_skip_an_unvisited_middle_do
     "ui_212_vault_state_is_unavailable" -> R.string.ui_212_vault_state_is_unavailable
     "ui_a_quiet_place_for_your_secrets" -> R.string.ui_a_quiet_place_for_your_secrets
+    "ui_about_hexa" -> R.string.ui_about_hexa
     "ui_file_filter" -> R.string.ui_file_filter
     "ui_invalid_input_prefix" -> R.string.ui_invalid_input_prefix
     "ui_language" -> R.string.ui_language
     "ui_language_saved_error" -> R.string.ui_language_saved_error
     "ui_make_it_yours" -> R.string.ui_make_it_yours
+    "ui_master_unrecoverable" -> R.string.ui_master_unrecoverable
+    "ui_more" -> R.string.ui_more
+    "ui_restore_backup" -> R.string.ui_restore_backup
+    "ui_slogan" -> R.string.ui_slogan
     "ui_system_language" -> R.string.ui_system_language
+    "ui_unlock" -> R.string.ui_unlock
+    "ui_unlock_password_hint_create" -> R.string.ui_unlock_password_hint_create
     "ui_your_private_collection" -> R.string.ui_your_private_collection
     else -> error("Unknown translation key: $key")
 }

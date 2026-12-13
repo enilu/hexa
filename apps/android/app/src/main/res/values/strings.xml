@@ -216,11 +216,18 @@
     <string name="ui_211_pattern_cannot_skip_an_unvisited_middle_do" formatted="false">Pattern cannot skip an unvisited middle dot</string>
     <string name="ui_212_vault_state_is_unavailable" formatted="false">Vault state is unavailable</string>
     <string name="ui_a_quiet_place_for_your_secrets" formatted="false">A QUIET PLACE FOR YOUR SECRETS</string>
+    <string name="ui_about_hexa" formatted="false">About Hexa</string>
     <string name="ui_file_filter" formatted="false">Hexa encrypted vault (*.pvault)</string>
     <string name="ui_invalid_input_prefix" formatted="false">Invalid input:</string>
     <string name="ui_language" formatted="false">Language</string>
     <string name="ui_language_saved_error" formatted="false">Cannot save the language preference.</string>
     <string name="ui_make_it_yours" formatted="false">MAKE IT YOURS</string>
+    <string name="ui_master_unrecoverable" formatted="false">Your master password cannot be recovered.</string>
+    <string name="ui_more" formatted="false">More</string>
+    <string name="ui_restore_backup" formatted="false">Restore from backup</string>
+    <string name="ui_slogan" formatted="false">Just passwords. Simply secure.</string>
     <string name="ui_system_language" formatted="false">System default</string>
+    <string name="ui_unlock" formatted="false">Unlock</string>
+    <string name="ui_unlock_password_hint_create" formatted="false">Master password · 12+ characters</string>
     <string name="ui_your_private_collection" formatted="false">YOUR PRIVATE COLLECTION</string>
 </resources>

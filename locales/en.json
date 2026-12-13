@@ -219,5 +219,12 @@
   "ui_invalid_input_prefix": "Invalid input:",
   "ui_your_private_collection": "YOUR PRIVATE COLLECTION",
   "ui_make_it_yours": "MAKE IT YOURS",
-  "ui_a_quiet_place_for_your_secrets": "A QUIET PLACE FOR YOUR SECRETS"
+  "ui_a_quiet_place_for_your_secrets": "A QUIET PLACE FOR YOUR SECRETS",
+  "ui_slogan": "Just passwords. Simply secure.",
+  "ui_unlock": "Unlock",
+  "ui_more": "More",
+  "ui_restore_backup": "Restore from backup",
+  "ui_about_hexa": "About Hexa",
+  "ui_master_unrecoverable": "Your master password cannot be recovered.",
+  "ui_unlock_password_hint_create": "Master password · 12+ characters"
 }

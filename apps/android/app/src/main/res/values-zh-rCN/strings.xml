@@ -215,11 +215,18 @@
     <string name="ui_211_pattern_cannot_skip_an_unvisited_middle_do" formatted="false">手势不可跳过尚未连接的中间点</string>
     <string name="ui_212_vault_state_is_unavailable" formatted="false">密码本状态异常</string>
     <string name="ui_a_quiet_place_for_your_secrets" formatted="false">给秘密一处安静的归所</string>
+    <string name="ui_about_hexa" formatted="false">关于 Hexa</string>
     <string name="ui_file_filter" formatted="false">Hexa 加密密码本 (*.pvault)</string>
     <string name="ui_invalid_input_prefix" formatted="false">输入不符合要求：</string>
     <string name="ui_language" formatted="false">语言</string>
     <string name="ui_language_saved_error" formatted="false">无法保存语言设置。</string>
     <string name="ui_make_it_yours" formatted="false">按你的习惯设置</string>
+    <string name="ui_master_unrecoverable" formatted="false">主密码无法找回，请妥善保管。</string>
+    <string name="ui_more" formatted="false">更多</string>
+    <string name="ui_restore_backup" formatted="false">从备份恢复</string>
+    <string name="ui_slogan" formatted="false">只管密码，简单安心。</string>
     <string name="ui_system_language" formatted="false">跟随系统</string>
+    <string name="ui_unlock" formatted="false">解锁</string>
+    <string name="ui_unlock_password_hint_create" formatted="false">主密码 · 至少 12 位</string>
     <string name="ui_your_private_collection" formatted="false">你的私人收藏</string>
 </resources>

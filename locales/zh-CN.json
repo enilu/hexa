@@ -219,5 +219,12 @@
   "ui_invalid_input_prefix": "输入不符合要求：",
   "ui_your_private_collection": "你的私人收藏",
   "ui_make_it_yours": "按你的习惯设置",
-  "ui_a_quiet_place_for_your_secrets": "给秘密一处安静的归所"
+  "ui_a_quiet_place_for_your_secrets": "给秘密一处安静的归所",
+  "ui_slogan": "只管密码，简单安心。",
+  "ui_unlock": "解锁",
+  "ui_more": "更多",
+  "ui_restore_backup": "从备份恢复",
+  "ui_about_hexa": "关于 Hexa",
+  "ui_master_unrecoverable": "主密码无法找回，请妥善保管。",
+  "ui_unlock_password_hint_create": "主密码 · 至少 12 位"
 }

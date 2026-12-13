@@ -116,7 +116,7 @@ struct Inputs {
     notes: Entity<TextareaState>,
 }
 impl Inputs {
-    fn new(w: &mut Window, cx: &mut Context<Ui>) -> Self {
+    fn new(create: bool, w: &mut Window, cx: &mut Context<Ui>) -> Self {
         fn field(
             cx: &mut Context<Ui>,
             w: &mut Window,
@@ -131,8 +131,8 @@ impl Inputs {
             })
         }
         Self {
-            master: field(cx, w, tr("ui_001_enter_master_password"), true),
-            confirm: field(cx, w, tr("ui_002_enter_master_password_again"), true),
+            master: field(cx, w, tr(if create { "ui_unlock_password_hint_create" } else { "ui_080_master_password" }), true),
+            confirm: field(cx, w, tr("ui_102_confirm_master_password"), true),
             old: field(cx, w, tr("ui_003_current_master_password"), true),
             title: field(cx, w, tr("ui_004_e_g_github_email_home_wi_fi"), false),
             user: field(cx, w, tr("ui_005_email_phone_number_or_username"), false),
@@ -146,12 +146,12 @@ impl Inputs {
             }),
         }
     }
-    fn retranslate(&self, w: &mut Window, cx: &mut App) {
+    fn retranslate(&self, create: bool, w: &mut Window, cx: &mut App) {
         self.master.update(cx, |s, cx| {
-            s.set_placeholder(tr("ui_001_enter_master_password"), w, cx)
+            s.set_placeholder(tr(if create { "ui_unlock_password_hint_create" } else { "ui_080_master_password" }), w, cx)
         });
         self.confirm.update(cx, |s, cx| {
-            s.set_placeholder(tr("ui_002_enter_master_password_again"), w, cx)
+            s.set_placeholder(tr("ui_102_confirm_master_password"), w, cx)
         });
         self.old.update(cx, |s, cx| {
             s.set_placeholder(tr("ui_003_current_master_password"), w, cx)
@@ -230,7 +230,7 @@ struct Ui {
 impl Ui {
     fn new(engine: Arc<Mutex<Vault>>, w: &mut Window, cx: &mut Context<Self>) -> Self {
         let exists = engine.lock().unwrap().exists();
-        let fields = Inputs::new(w, cx);
+        let fields = Inputs::new(!exists, w, cx);
         let mut subs = vec![];
         for f in [
             &fields.master,
@@ -245,6 +245,7 @@ impl Ui {
             subs.push(cx.subscribe_in(f, w, |s, _, ev, w, cx| {
                 s.last_activity = Instant::now();
                 if matches!(ev, InputEvent::Change) {
+                    if s.screen == Screen::Locked && s.error { s.status.clear(); s.error = false; }
                     if s.screen == Screen::Edit {
                         s.dirty = true;
                     }
@@ -266,7 +267,9 @@ impl Ui {
         }));
         fields.master.focus_handle(cx).focus(w, cx);
         let timer = cx.spawn_in(w, async move |view, cx| loop {
-            smol::Timer::after(Duration::from_millis(500)).await;
+            cx.background_executor()
+                .timer(Duration::from_millis(500))
+                .await;
             if view.update_in(cx, |s, w, cx| s.tick(w, cx)).is_err() {
                 break;
             }
@@ -490,6 +493,7 @@ impl Ui {
         self.dirty = false;
         self.reveal_until = None;
         self.fields.clear(w, cx);
+        self.fields.retranslate(!self.exists, w, cx);
         self.fields.master.focus_handle(cx).focus(w, cx);
         self.pending_select = None;
         self.status.clear();
@@ -1501,7 +1505,7 @@ impl Ui {
                             .disabled(self.busy)
                             .on_click(cx.listener(move |s, _, w, cx| match language::set(code) {
                                 Ok(()) => {
-                                    s.fields.retranslate(w, cx);
+                                    s.fields.retranslate(!s.exists, w, cx);
                                     w.set_window_title(tr("ui_111_hexa_offline_password_vault"));
                                     Theme::update(cx, |theme| {
                                         theme.font_family = language::font_family().into()
@@ -1670,137 +1674,96 @@ impl Ui {
     }
     fn locked(&self, cx: &mut Context<Self>) -> AnyElement {
         let create = !self.exists;
-        div()
-            .h_flex()
-            .size_full()
-            .child(
-                div()
-                    .v_flex()
-                    .w(relative(0.48))
-                    .h_full()
-                    .bg(rgb(0xeef3e7))
-                    .p_10()
-                    .child(logo())
-                    .child(div().flex_1())
-                    .child(kicker(tr("ui_a_quiet_place_for_your_secrets")))
-                    .child(
-                        div()
-                            .text_size(px(38.))
-                            .line_height(px(58.))
-                            .font_weight(FontWeight::NORMAL)
-                            .mt_5()
-                            .child(tr("ui_094_a_quiet_home_for_important_passwords")),
-                    )
-                    .child(
-                        div()
-                            .mt_6()
-                            .text_size(px(13.))
-                            .text_color(rgb(0x8d9c82))
-                            .line_height(px(25.))
-                            .child(tr("ui_095_remember_fewer_passwords_keep_more_peace_o")),
-                    )
-                    .child(div().flex_1())
-                    .child(
-                        div()
-                            .h_flex()
-                            .gap_2()
-                            .items_center()
-                            .text_size(px(11.))
-                            .text_color(rgb(MUTED))
-                            .child(Icon::new(IconName::ShieldCheck).size_4())
-                            .child(tr("ui_096_fully_offline_no_account_master_password_u")),
-                    ),
-            )
-            .child(
-                div()
-                    .v_flex()
-                    .flex_1()
-                    .h_full()
-                    .items_center()
-                    .justify_center()
-                    .px_10()
-                    .child(
-                        div()
-                            .v_flex()
-                            .w_full()
-                            .max_w(px(350.))
-                            .gap_4()
-                            .child(
-                                div()
-                                    .size(px(60.))
-                                    .rounded_xl()
-                                    .bg(rgb(SOFT))
-                                    .flex()
-                                    .items_center()
-                                    .justify_center()
-                                    .child(
-                                        Icon::new(IconName::Lock).size_6().text_color(rgb(GREEN)),
-                                    ),
-                            )
-                            .child(heading(
-                                if create {
-                                    tr("ui_097_create_your_vault")
-                                } else {
-                                    tr("ui_098_welcome_back")
-                                },
-                                28.,
-                            ))
-                            .child(muted(if create {
-                                tr("ui_099_set_a_master_password_only_you_know_a_forg")
-                            } else {
-                                tr("ui_100_enter_your_master_password_to_open_your_pr")
-                            }))
-                            .child(div().pt_3().child(field(
-                                if create {
-                                    tr("ui_101_set_master_password_at_least_12_characters")
-                                } else {
-                                    tr("ui_080_master_password")
-                                },
-                                Input::new(&self.fields.master).disabled(self.busy),
-                            )))
-                            .when(create, |d| {
-                                d.child(field(
-                                    tr("ui_102_confirm_master_password"),
-                                    Input::new(&self.fields.confirm).disabled(self.busy),
-                                ))
-                            })
-                            .child(
-                                Button::new("unlock")
-                                    .primary()
-                                    .large()
-                                    .w_full()
-                                    .label(if create {
-                                        tr("ui_103_create_vault")
-                                    } else {
-                                        tr("ui_104_unlock_vault")
-                                    })
-                                    .icon(IconName::Lock)
-                                    .loading(self.busy)
-                                    .disabled(self.busy)
-                                    .on_click(cx.listener(|s, _, w, cx| s.submit(w, cx))),
-                            )
-                            .child(self.language_picker(cx))
-                            .child(
-                                Button::new("restore-locked")
-                                    .ghost()
-                                    .label(tr("ui_105_restore_from_a_local_encrypted_file"))
-                                    .disabled(self.busy)
-                                    .on_click(cx.listener(|s, _, w, cx| s.import_file(w, cx))),
-                            )
-                            .child(
-                                div()
-                                    .mt_3()
-                                    .pt_5()
-                                    .border_t_1()
-                                    .border_color(rgb(LINE))
-                                    .text_size(px(11.))
-                                    .text_color(rgb(MUTED))
-                                    .child(tr("ui_106_passwords_stay_on_this_device_nothing_is_u")),
-                            ),
-                    ),
-            )
+        let view = cx.entity();
+        let language_view = view.clone();
+        let label = match language::current() {
+            hexa_i18n::Language::Chinese => "中文 ▾",
+            hexa_i18n::Language::Japanese => "日本語 ▾",
+            _ => "EN ▾",
+        };
+        let language_menu = popover::Popover::new("locked-language-popover")
+            .anchor(Anchor::TopRight)
+            .trigger(Button::new("language-menu").ghost().small().label(label)
+                .accessibility_label(tr("ui_language")).disabled(self.busy))
+            .content(move |_, _, cx| {
+                div().v_flex().w(px(180.)).gap_1().children(
+                    [("system", tr("ui_system_language")), ("en", "English"), ("zh-CN", "简体中文"), ("ja", "日本語")]
+                        .map(|(code, label)| {
+                            let view = language_view.clone();
+                            Button::new(SharedString::from(format!("language-{code}")))
+                                .ghost().label(label).w_full()
+                                .when(language::selection() == code, |b| b.primary())
+                                .on_click(cx.listener(move |popover, _, w, cx| {
+                                    view.update(cx, |s, cx| {
+                                        if s.busy { return; }
+                                        match language::set(code) {
+                                            Ok(()) => {
+                                                s.fields.retranslate(!s.exists, w, cx);
+                                                w.set_window_title(tr("ui_111_hexa_offline_password_vault"));
+                                                Theme::update(cx, |t| t.font_family = language::font_family().into());
+                                                s.status = language::error(std::mem::take(&mut s.status));
+                                                cx.notify();
+                                            }
+                                            Err(error) => s.message(error, true, cx),
+                                        }
+                                    });
+                                    popover.dismiss(w, cx);
+                                }))
+                        })
+                )
+            });
+        let more_menu = popover::Popover::new("locked-more-popover")
+            .anchor(Anchor::TopRight)
+            .trigger(Button::new("locked-more").ghost().small().label("···")
+                .accessibility_label(tr("ui_more")).disabled(self.busy))
+            .content(move |_, _, cx| {
+                let import_view = view.clone();
+                let about_view = view.clone();
+                div().v_flex().w(px(220.)).gap_1()
+                    .child(Button::new("restore-locked").ghost().label(tr("ui_restore_backup")).w_full()
+                        .on_click(cx.listener(move |popover, _, w, cx| {
+                            popover.dismiss(w, cx);
+                            import_view.update(cx, |s, cx| { if !s.busy { s.import_file(w, cx); } });
+                        })))
+                    .child(Button::new("about-locked").ghost().label(tr("ui_about_hexa")).w_full()
+                        .on_click(cx.listener(move |popover, _, w, cx| {
+                            popover.dismiss(w, cx);
+                            about_view.update(cx, |s, cx| {
+                                if s.busy { return; }
+                                w.open_dialog(cx, |d, _, _| d.title("Hexa").centered().w(px(360.))
+                                    .child(div().v_flex().gap_3().child(tr("ui_slogan"))
+                                        .child(muted(tr("ui_092_fully_offline_your_passwords_stay_with_you")))
+                                        .child(muted(concat!("Hexa ", env!("CARGO_PKG_VERSION"))))));
+                            });
+                        })))
+            });
+        div().v_flex().size_full().bg(rgb(PAPER))
+            .child(div().h_flex().w_full().justify_end().items_center().gap_2().px_6().py_4()
+                .child(language_menu).child(more_menu))
+            .child(div().id("unlock-scroll").v_flex().flex_1().min_h_0().w_full()
+                .overflow_y_scroll().px_8().pb_10()
+                .child(div().v_flex().w_full().min_h_full().items_center().justify_center().py_6()
+                    .child(div().v_flex().w_full().max_w(px(320.)).items_center()
+                        .child(div().size(px(44.)).rounded_xl().bg(rgb(GREEN)).flex().items_center().justify_center()
+                            .child(Icon::new(IconName::ShieldCheck).size_6().text_color(rgb(0xf4f8ed))))
+                        .child(div().mt_4().child(heading("Hexa", 29.)))
+                        .child(div().mt_2().mb_7().text_size(px(12.)).text_color(rgb(MUTED)).child(tr("ui_slogan")))
+                        .child(div().v_flex().w_full().gap_3()
+                            .child(Input::new(&self.fields.master).large().mask_toggle()
+                                .aria_label(tr("ui_080_master_password")).disabled(self.busy))
+                            .when(create, |d| d.child(Input::new(&self.fields.confirm).large().mask_toggle()
+                                .aria_label(tr("ui_102_confirm_master_password")).disabled(self.busy)))
+                            .when(!self.status.is_empty(), |d| d.child(div().id("unlock-message").text_size(px(12.))
+                                .line_height(px(20.)).text_color(rgb(if self.error { 0xa65843 } else { GREEN })).child(self.status.clone())))
+                            .child(Button::new("unlock").primary().large().h(px(44.)).w_full()
+                                .label(if create { tr("ui_103_create_vault") } else { tr("ui_unlock") })
+                                .loading(self.busy).disabled(self.busy)
+                                .on_click(cx.listener(|s, _, w, cx| s.submit(w, cx)))))
+                        .when(create, |d| d.child(div().mt_4().text_size(px(11.)).text_color(rgb(MUTED))
+                            .child(tr("ui_master_unrecoverable")))))))
             .into_any_element()
     }
+
 }
 impl Render for Ui {
     fn render(&mut self, w: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
@@ -1891,7 +1854,7 @@ impl Render for Ui {
                     .w_full()
                     .child(content),
             )
-            .when(!self.status.is_empty(), |d| {
+            .when(self.screen != Screen::Locked && !self.status.is_empty(), |d| {
                 d.child(
                     div()
                         .h_flex()
@@ -2309,6 +2272,8 @@ mod ui_tests {
                 )
             });
             window.render_frame(cx);
+            window.click("language-menu", cx);
+            window.render_frame(cx);
             window.click("language-ja", cx);
         });
         view.read_with(cx, |ui, cx| {
@@ -2322,6 +2287,8 @@ mod ui_tests {
         super::language::init(directory.path());
         assert_eq!(super::language::selection(), "ja");
         cx.update(|window, cx| {
+            window.render_frame(cx);
+            window.click("language-menu", cx);
             window.render_frame(cx);
             window.click("language-en", cx);
         });

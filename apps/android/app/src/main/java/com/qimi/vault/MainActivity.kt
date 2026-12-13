@@ -25,6 +25,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
@@ -34,6 +35,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
@@ -126,6 +130,7 @@ class VaultModel(app: Application) : AndroidViewModel(app) {
     }
     fun lock() {
         epoch++
+        message = ""
         isOpen = false
         timer?.cancel()
         screen = Screen.LOCK
@@ -274,7 +279,7 @@ class MainActivity : ComponentActivity() {
     var deleteConfirm by remember(vm.epoch) { mutableStateOf(false) }
     var discardConfirm by remember(vm.epoch) { mutableStateOf(false) }
     val snackbar = remember { SnackbarHostState() }
-    LaunchedEffect(vm.message) { if (vm.message.isNotEmpty()) { snackbar.showSnackbar(vm.message); vm.message = "" } }
+    LaunchedEffect(vm.message, vm.screen) { if (vm.screen != Screen.LOCK && vm.message.isNotEmpty()) { snackbar.showSnackbar(vm.message); vm.message = "" } }
     androidx.activity.compose.BackHandler(!vm.busy && vm.screen != Screen.LOCK && vm.screen != Screen.LIST) {
         if (vm.screen == Screen.EDIT) discardConfirm = true else if (vm.screen == Screen.RESTORE) vm.cancelImport() else { vm.current = null; vm.screen = if (vm.screen == Screen.GESTURE) Screen.SETTINGS else Screen.LIST }
     }
@@ -331,41 +336,75 @@ class MainActivity : ComponentActivity() {
     if (deleteConfirm) AlertDialog(onDismissRequest = { deleteConfirm = false }, title = { Text(tr("ui_142_delete_this_password")) }, text = { Text(tr("ui_028_this_deletes_the_local_record_older_encryp")) }, confirmButton = { TextButton(onClick = { deleteConfirm = false; vm.delete() }) { Text(tr("ui_029_delete")) } }, dismissButton = { TextButton(onClick = { deleteConfirm = false }) { Text(tr("ui_017_cancel")) } })
 }
 
-@Composable private fun UnlockScreen(vm: VaultModel, onImport: () -> Unit) {
+@Composable internal fun UnlockScreen(vm: VaultModel, onImport: () -> Unit) {
     var password by remember(vm.epoch, vm.exists) { mutableStateOf("") }
     var confirm by remember(vm.epoch, vm.exists) { mutableStateOf("") }
     var error by remember(vm.epoch) { mutableStateOf("") }
     var useGesture by remember(vm.epoch, vm.gestureEnabled) { mutableStateOf(vm.exists && vm.gestureEnabled) }
-    Column(Modifier.fillMaxSize().imePadding().verticalScroll(rememberScrollState()).padding(30.dp), verticalArrangement = Arrangement.Center) {
-        LanguagePicker { vm.message = it }
-        Icon(Icons.Outlined.Shield, null, tint = Sage, modifier = Modifier.size(52.dp).align(Alignment.CenterHorizontally))
-        Text("Hexa", fontSize = 29.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.align(Alignment.CenterHorizontally).padding(top = 15.dp))
-        Text(if(vm.exists) tr("ui_143_welcome_back_to_your_private_vault") else tr("ui_144_set_a_master_password_to_create_your_local"), fontSize = 12.sp, color = Muted, modifier = Modifier.align(Alignment.CenterHorizontally).padding(top = 9.dp, bottom = 35.dp))
-        if (useGesture && vm.gestureEnabled) {
-            Text(tr("ui_145_draw_your_unlock_pattern"), color = Sage, modifier = Modifier.align(Alignment.CenterHorizontally))
-            PatternPad(enabled = !vm.busy, reset = vm.epoch, modifier = Modifier.width(300.dp).align(Alignment.CenterHorizontally)) { pattern ->
-                if (pattern.length < 6) error = tr("ui_146_connect_at_least_6_different_dots")
-                else { error = ""; vm.unlockGesture(pattern) }
-            }
-            Text(error, color = MaterialTheme.colorScheme.error, fontSize = 12.sp)
-            TextButton(onClick = { useGesture = false; error = "" }, enabled = !vm.busy, modifier = Modifier.align(Alignment.CenterHorizontally)) { Text(tr("ui_147_use_master_password")) }
-        } else {
-        SecretInput(password, { password = it; vm.touch() }, if(vm.exists) tr("ui_080_master_password") else tr("ui_148_master_password_at_least_12_characters"))
-        if (!vm.exists) { Spacer(Modifier.height(14.dp)); SecretInput(confirm, { confirm = it }, tr("ui_102_confirm_master_password")) }
-        Text(error, color = MaterialTheme.colorScheme.error, fontSize = 12.sp, modifier = Modifier.padding(top = 8.dp))
-        Button(onClick = { if(!vm.exists && password != confirm) error = tr("ui_020_the_master_passwords_do_not_match") else { vm.unlock(password, !vm.exists); password = ""; confirm = "" } }, modifier = Modifier.fillMaxWidth().padding(top = 15.dp), enabled = !vm.busy, contentPadding = PaddingValues(14.dp)) { Text(if(vm.exists) tr("ui_104_unlock_vault") else tr("ui_103_create_vault")) }
-        if (vm.exists && vm.gestureEnabled) TextButton(onClick = { password = ""; useGesture = true; error = "" }, modifier = Modifier.align(Alignment.CenterHorizontally)) { Text(tr("ui_149_use_pattern_unlock")) }
+    var more by remember { mutableStateOf(false) }
+    var about by remember { mutableStateOf(false) }
+    val submit = {
+        if (!vm.busy) {
+            if (!vm.exists && password != confirm) error = tr("ui_020_the_master_passwords_do_not_match")
+            else { error = ""; vm.unlock(password, !vm.exists); password = ""; confirm = "" }
         }
-        TextButton(onClick = onImport, modifier = Modifier.align(Alignment.CenterHorizontally)) { Text(tr("ui_105_restore_from_a_local_encrypted_file")) }
-        Text(tr("ui_150_fully_offline_no_account_no_uploads_keep_y"), fontSize = 11.sp, lineHeight = 19.sp, color = Muted, modifier = Modifier.padding(top = 28.dp))
     }
+    val message = (error.ifEmpty { vm.message }).let { messageResourceKey(it)?.let { key -> tr(key) } ?: it }
+    BoxWithConstraints(Modifier.fillMaxSize().imePadding()) {
+        val availableHeight = maxHeight
+        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
+            Row(Modifier.fillMaxWidth().height(64.dp).padding(horizontal = 12.dp), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
+                LanguagePicker(compact = true, enabled = !vm.busy) { vm.message = it }
+                Box {
+                    IconButton(onClick = { more = true }, enabled = !vm.busy) { Icon(Icons.Outlined.MoreHoriz, tr("ui_more"), tint = Muted) }
+                    DropdownMenu(expanded = more && !vm.busy, onDismissRequest = { more = false }) {
+                        DropdownMenuItem(text = { Text(tr("ui_restore_backup")) }, onClick = { more = false; onImport() })
+                        DropdownMenuItem(text = { Text(tr("ui_about_hexa")) }, onClick = { more = false; about = true })
+                    }
+                }
+            }
+            Box(Modifier.fillMaxWidth().heightIn(min = (availableHeight - 64.dp).coerceAtLeast(0.dp)).padding(start = 30.dp, end = 30.dp, top = 24.dp, bottom = 80.dp), contentAlignment = Alignment.Center) {
+                Column(Modifier.widthIn(max = 320.dp).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Box(Modifier.size(46.dp).background(Sage, RoundedCornerShape(12.dp)), contentAlignment = Alignment.Center) {
+                        Icon(Icons.Outlined.VerifiedUser, null, tint = Color.White, modifier = Modifier.size(30.dp))
+                    }
+                    Text("Hexa", fontSize = 29.sp, fontWeight = FontWeight.SemiBold, color = Ink, modifier = Modifier.padding(top = 16.dp))
+                    Text(tr("ui_slogan"), fontSize = 11.sp, lineHeight = 18.sp, color = Muted, modifier = Modifier.padding(top = 8.dp, bottom = 27.dp))
+                    if (useGesture && vm.gestureEnabled) {
+                        Text(tr("ui_145_draw_your_unlock_pattern"), color = Sage, fontSize = 13.sp)
+                        PatternPad(enabled = !vm.busy, reset = vm.epoch, modifier = Modifier.widthIn(max = 280.dp).fillMaxWidth()) { pattern ->
+                            if (pattern.length < 6) error = tr("ui_146_connect_at_least_6_different_dots")
+                            else { error = ""; vm.unlockGesture(pattern) }
+                        }
+                        if (message.isNotEmpty()) Text(message, color = MaterialTheme.colorScheme.error, fontSize = 12.sp, modifier = Modifier.fillMaxWidth().padding(top = 8.dp))
+                        TextButton(onClick = { useGesture = false; error = ""; vm.message = "" }, enabled = !vm.busy) { Text(tr("ui_147_use_master_password"), fontSize = 12.sp) }
+                    } else {
+                        SecretInput(password, { password = it; error = ""; vm.message = ""; vm.touch() }, if(vm.exists) tr("ui_080_master_password") else tr("ui_unlock_password_hint_create"), compact = true, enabled = !vm.busy, onSubmit = if (vm.exists) submit else null)
+                        if (!vm.exists) {
+                            Spacer(Modifier.height(12.dp))
+                            SecretInput(confirm, { confirm = it; error = ""; vm.message = "" }, tr("ui_102_confirm_master_password"), compact = true, enabled = !vm.busy, onSubmit = submit)
+                        }
+                        if (message.isNotEmpty()) Text(message, color = MaterialTheme.colorScheme.error, fontSize = 12.sp, modifier = Modifier.fillMaxWidth().padding(top = 8.dp))
+                        Button(onClick = submit, modifier = Modifier.fillMaxWidth().padding(top = 12.dp).heightIn(min = 48.dp), enabled = !vm.busy, shape = RoundedCornerShape(8.dp)) {
+                            if (vm.busy) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.primary)
+                            else Text(if(vm.exists) tr("ui_unlock") else tr("ui_103_create_vault"))
+                        }
+                        if (!vm.exists) Text(tr("ui_master_unrecoverable"), color = Muted, fontSize = 11.sp, lineHeight = 18.sp, modifier = Modifier.padding(top = 16.dp))
+                        if (vm.exists && vm.gestureEnabled) TextButton(onClick = { password = ""; useGesture = true; error = ""; vm.message = "" }, enabled = !vm.busy, modifier = Modifier.padding(top = 8.dp)) { Text(tr("ui_149_use_pattern_unlock"), fontSize = 12.sp) }
+                    }
+                }
+            }
+        }
+    }
+    if (about) AlertDialog(onDismissRequest = { about = false }, title = { Text("Hexa") }, text = { Text(tr("ui_slogan") + "\n\n" + tr("ui_092_fully_offline_your_passwords_stay_with_you") + "\n" + BuildConfig.VERSION_NAME) }, confirmButton = { TextButton(onClick = { about = false }) { Text(tr("ui_017_cancel")) } })
 }
-@Composable private fun SecretInput(value: String, onChange: (String) -> Unit, label: String) {
+@Composable private fun SecretInput(value: String, onChange: (String) -> Unit, label: String, compact: Boolean = false, enabled: Boolean = true, onSubmit: (() -> Unit)? = null) {
     var reveal by remember { mutableStateOf(false) }
-    OutlinedTextField(value = value, onValueChange = onChange, label = { Text(label) }, singleLine = true,
+    OutlinedTextField(value = value, onValueChange = onChange, label = if (compact) null else { { Text(label) } }, placeholder = if (compact) { { Text(label, fontSize = 12.sp) } } else null, singleLine = true, enabled = enabled, shape = if (compact) RoundedCornerShape(8.dp) else OutlinedTextFieldDefaults.shape,
         visualTransformation = if(reveal) VisualTransformation.None else PasswordVisualTransformation(),
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, autoCorrectEnabled = false),
-        trailingIcon = { IconButton(onClick = { reveal = !reveal }) { Icon(if(reveal) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility, tr("ui_151_show_or_hide_password")) } }, modifier = Modifier.fillMaxWidth())
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, autoCorrectEnabled = false, imeAction = if (onSubmit != null) ImeAction.Done else if (compact) ImeAction.Next else ImeAction.Default),
+        keyboardActions = KeyboardActions(onDone = { onSubmit?.invoke() }),
+        trailingIcon = { IconButton(enabled = enabled, onClick = { reveal = !reveal }) { Icon(if(reveal) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility, tr("ui_151_show_or_hide_password")) } }, modifier = Modifier.fillMaxWidth().semantics { contentDescription = label })
 }
 @Composable private fun DetailScreen(r: Record, copy: (String) -> Unit, favorite: () -> Unit, edit: () -> Unit, delete: () -> Unit) {
     var reveal by remember(r.id) { mutableStateOf(false) }
@@ -474,10 +513,10 @@ class MainActivity : ComponentActivity() {
     if (vm.importCount != null) AlertDialog(onDismissRequest = { vm.importCount = null }, title = { Text(tr("ui_182_replace_the_local_vault")) }, text = { Text(tr("ui_183_verified_count_records_this_replaces_the_e", "count" to vm.importCount)) }, confirmButton = { TextButton(onClick = { vm.confirmImport() }) { Text(tr("ui_018_restore")) } }, dismissButton = { TextButton(onClick = { vm.importCount = null }) { Text(tr("ui_017_cancel")) } })
 }
 
-@Composable private fun LanguagePicker(onError: (String) -> Unit) {
+@Composable private fun LanguagePicker(compact: Boolean = false, enabled: Boolean = true, onError: (String) -> Unit) {
     var choosing by remember { mutableStateOf(false) }
-    TextButton(onClick = { choosing = true }) {
-        Text(tr("ui_language") + ": " + I18n.displayName(I18n.selected))
+    TextButton(onClick = { choosing = true }, enabled = enabled, modifier = Modifier.semantics { contentDescription = tr("ui_language") }) {
+        Text(if (compact) (when (I18n.locale().language) { "zh" -> "中文"; "ja" -> "日本語"; else -> "EN" }) + " ▾" else tr("ui_language") + ": " + I18n.displayName(I18n.selected), fontSize = if (compact) 12.sp else 14.sp, color = if (compact) Muted else Sage)
     }
     if (choosing) AlertDialog(
         onDismissRequest = { choosing = false }, title = { Text(tr("ui_language")) },

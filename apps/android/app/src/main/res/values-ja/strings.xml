@@ -215,11 +215,18 @@
     <string name="ui_211_pattern_cannot_skip_an_unvisited_middle_do" formatted="false">まだ通っていない中間の点を飛ばすことはできません</string>
     <string name="ui_212_vault_state_is_unavailable" formatted="false">保管庫の状態を取得できません</string>
     <string name="ui_a_quiet_place_for_your_secrets" formatted="false">秘密に静かな居場所を</string>
+    <string name="ui_about_hexa" formatted="false">Hexa について</string>
     <string name="ui_file_filter" formatted="false">Hexa 暗号化保管庫 (*.pvault)</string>
     <string name="ui_invalid_input_prefix" formatted="false">入力内容が無効です：</string>
     <string name="ui_language" formatted="false">言語</string>
     <string name="ui_language_saved_error" formatted="false">言語設定を保存できません。</string>
     <string name="ui_make_it_yours" formatted="false">自分に合う設定</string>
+    <string name="ui_master_unrecoverable" formatted="false">マスターパスワードは復旧できません。</string>
+    <string name="ui_more" formatted="false">その他</string>
+    <string name="ui_restore_backup" formatted="false">バックアップから復元</string>
+    <string name="ui_slogan" formatted="false">パスワードだけ。シンプルに、安心を。</string>
     <string name="ui_system_language" formatted="false">システム設定</string>
+    <string name="ui_unlock" formatted="false">ロック解除</string>
+    <string name="ui_unlock_password_hint_create" formatted="false">マスターパスワード · 12 文字以上</string>
     <string name="ui_your_private_collection" formatted="false">あなただけの保管庫</string>
 </resources>

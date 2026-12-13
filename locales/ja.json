@@ -219,5 +219,12 @@
   "ui_invalid_input_prefix": "入力内容が無効です：",
   "ui_your_private_collection": "あなただけの保管庫",
   "ui_make_it_yours": "自分に合う設定",
-  "ui_a_quiet_place_for_your_secrets": "秘密に静かな居場所を"
+  "ui_a_quiet_place_for_your_secrets": "秘密に静かな居場所を",
+  "ui_slogan": "パスワードだけ。シンプルに、安心を。",
+  "ui_unlock": "ロック解除",
+  "ui_more": "その他",
+  "ui_restore_backup": "バックアップから復元",
+  "ui_about_hexa": "Hexa について",
+  "ui_master_unrecoverable": "マスターパスワードは復旧できません。",
+  "ui_unlock_password_hint_create": "マスターパスワード · 12 文字以上"
 }
