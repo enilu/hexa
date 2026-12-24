@@ -138,5 +138,10 @@
   "Keep the unlock screen focused on a master password, one action and a short slogan.": "解除画面をマスターパスワード、ひとつの操作、短いスローガンに整理。",
   "Provide English, Simplified Chinese and Japanese interfaces and website pages.": "アプリと公式サイトに英語・簡体字中国語・日本語を用意。",
   "Support local record management, vault locking and encrypted `.pvault` export/import without network features.": "ローカルでの記録管理、ロック、暗号化 `.pvault` のエクスポート・インポートに対応。通信機能はありません。",
-  "Release Windows installer and signed Android APK with published SHA-256 checksums.": "Windows インストーラー、署名済み Android APK、公開 SHA-256 チェックサムを提供。"
+  "Release Windows installer and signed Android APK with published SHA-256 checksums.": "Windows インストーラー、署名済み Android APK、公開 SHA-256 チェックサムを提供。",
+  "Fix a Windows crash when opening the backup or restore file picker by using asynchronous native dialogs.": "非同期のネイティブダイアログを使用し、Windows でバックアップや復元のファイル選択画面を開く際のクラッシュを修正しました。",
+  "Ignore repeated file-picker requests and discard pending selections when the vault locks.": "ファイル選択の重複リクエストを無視し、保管庫のロック時に未完了の選択をキャンセルします。",
+  "Add regression coverage for file-picker cancellation, encrypted export/import and locking during selection.": "ファイル選択のキャンセル、暗号化エクスポートとインポート、選択中のロックに関する回帰テストを追加しました。",
+  "Android is rebuilt with version 0.1.1 and the existing Hexa release signing certificate; application behavior is unchanged.": "Android は既存の Hexa リリース署名証明書を使用して 0.1.1 として再ビルドしました。アプリの動作に変更はありません。",
+  "More reliable Windows backups.": "Windows のバックアップと復元をより安定して。"
 }

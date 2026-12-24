@@ -126,7 +126,7 @@ def inline(value):
 def changelog(releases, language):
     text = (ROOT / 'CHANGELOG.md').read_text(encoding='utf-8')
     output = []
-    titles = {'0.1.0': 'The first stable release.'}
+    titles = {'0.1.1': 'More reliable Windows backups.', '0.1.0': 'The first stable release.'}
     for section in re.split(r'^## ', text, flags=re.MULTILINE)[1:]:
         heading, _, body = section.partition('\n')
         match = re.match(r'(\d+\.\d+\.\d+(?:-[A-Za-z0-9.-]+)?)\b', heading)

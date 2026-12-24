@@ -1,8 +1,7 @@
 use super::language::tr;
 // Local-only system integration; no browser or network file providers.
 use std::{
-    mem::{size_of, zeroed},
-    path::PathBuf,
+    mem::zeroed,
     ptr::{null, null_mut},
     sync::{
         atomic::{AtomicBool, Ordering},
@@ -13,7 +12,7 @@ use vault_core::Vault;
 use windows_sys::Win32::{
     Foundation::*,
     System::{DataExchange::*, LibraryLoader::*, Memory::*, RemoteDesktop::*},
-    UI::{Controls::Dialogs::*, Input::KeyboardAndMouse::GetActiveWindow, WindowsAndMessaging::*},
+    UI::{Input::KeyboardAndMouse::GetActiveWindow, WindowsAndMessaging::*},
 };
 use zeroize::Zeroizing;
 static LOCKED: AtomicBool = AtomicBool::new(false);
@@ -81,38 +80,6 @@ pub fn watch(engine: &Arc<Mutex<Vault>>) {
             DispatchMessageW(&m);
         }
     });
-}
-pub fn file_dialog(save: bool) -> Option<PathBuf> {
-    unsafe {
-        let mut path = vec![0u16; 32768];
-        if save {
-            let n = wide("hexa-backup.pvault");
-            path[..n.len()].copy_from_slice(&n);
-        }
-        let filter = wide(&format!("{}\0*.pvault\0\0", tr("ui_file_filter")));
-        let ext = wide("pvault");
-        let mut f: OPENFILENAMEW = zeroed();
-        f.lStructSize = size_of::<OPENFILENAMEW>() as u32;
-        f.hwndOwner = GetActiveWindow();
-        f.lpstrFile = path.as_mut_ptr();
-        f.nMaxFile = path.len() as u32;
-        f.lpstrFilter = filter.as_ptr();
-        f.lpstrDefExt = ext.as_ptr();
-        f.Flags = OFN_NOCHANGEDIR
-            | OFN_PATHMUSTEXIST
-            | OFN_NODEREFERENCELINKS
-            | if save { 0 } else { OFN_FILEMUSTEXIST };
-        if (if save {
-            GetSaveFileNameW(&mut f)
-        } else {
-            GetOpenFileNameW(&mut f)
-        }) == 0
-        {
-            return None;
-        }
-        let len = path.iter().position(|&c| c == 0)?;
-        Some(PathBuf::from(String::from_utf16_lossy(&path[..len])))
-    }
 }
 pub fn copy(text: &str) -> Result<u32, &'static str> {
     unsafe {

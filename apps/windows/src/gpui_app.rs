@@ -222,6 +222,7 @@ struct Ui {
     _subscriptions: Vec<Subscription>,
     _timer: Option<Task<()>>,
     worker: Option<Task<()>>,
+    file_picker: Option<Task<()>>,
     focus: FocusHandle,
     pending_select: Option<Uuid>,
     #[cfg(feature = "ui-review")]
@@ -316,6 +317,7 @@ impl Ui {
             _subscriptions: subs,
             _timer: Some(timer),
             worker: None,
+            file_picker: None,
             focus: cx.focus_handle(),
             pending_select: None,
             #[cfg(feature = "ui-review")]
@@ -477,6 +479,8 @@ impl Ui {
         }
     }
     fn lock(&mut self, w: &mut Window, cx: &mut Context<Self>) {
+        // Dropping the receiver cancels the native dialog and discards late selections.
+        self.file_picker = None;
         w.close_all_dialogs(cx);
         if let Some((sequence, _)) = self.clipboard.take() {
             platform::clear_clipboard(sequence);
@@ -815,38 +819,73 @@ impl Ui {
         });
     }
     fn import_file(&mut self, w: &mut Window, cx: &mut Context<Self>) {
-        if self.busy {
-            return;
-        }
-        if let Some(path) = platform::file_dialog(false) {
-            match vault_core::read_bounded(&path) {
-                Ok(b) => {
-                    self.fields.clear(w, cx);
-                    self.import = Some(b);
-                    self.screen = Screen::Import;
-                    self.status.clear();
-                    cx.notify()
-                }
-                Err(e) => self.message(e.to_string(), true, cx),
-            }
-        }
+        self.choose_file(false, w, cx);
     }
     fn export(&mut self, w: &mut Window, cx: &mut Context<Self>) {
-        if self.busy {
+        self.choose_file(true, w, cx);
+    }
+    fn choose_file(&mut self, save: bool, w: &mut Window, cx: &mut Context<Self>) {
+        if self.busy || self.file_picker.is_some() {
             return;
         }
-        if let Some(path) = platform::file_dialog(true) {
-            self.run(
-                move |v| {
-                    let b = v.export_bytes().map_err(|e| e.to_string())?;
-                    vault_core::export_file(&path, &b)
-                        .map(|_| Outcome::Exported)
-                        .map_err(|e| e.to_string())
-                },
-                w,
-                cx,
-            )
-        }
+        // Never run a Win32 modal loop inside an entity/event callback: owner
+        // messages would re-enter GPUI while its mutable UI borrow is live.
+        // GPUI runs native dialogs on an STA thread and keeps the UI loop free.
+        let selection: std::pin::Pin<
+            Box<dyn std::future::Future<Output = anyhow::Result<Option<PathBuf>>>>,
+        > = if save {
+            let response = cx.prompt_for_new_path(
+                std::path::Path::new(""),
+                Some("hexa-backup.pvault"),
+            );
+            Box::pin(async move { response.await? })
+        } else {
+            let response = cx.prompt_for_paths(PathPromptOptions {
+                files: true,
+                directories: false,
+                multiple: false,
+                prompt: None,
+            });
+            Box::pin(async move {
+                Ok(response.await??.and_then(|paths| paths.into_iter().next()))
+            })
+        };
+        self.file_picker = Some(cx.spawn_in(w, async move |view, cx| {
+            let result = selection.await;
+            let _ = view.update_in(cx, move |s, w, cx| {
+                s.file_picker = None;
+                s.last_activity = Instant::now();
+                match result {
+                    Ok(Some(mut path)) if save => {
+                        if path.extension().is_none() {
+                            path.set_extension("pvault");
+                        }
+                        s.run(
+                            move |v| {
+                                let b = v.export_bytes().map_err(|e| e.to_string())?;
+                                vault_core::export_file(&path, &b)
+                                    .map(|_| Outcome::Exported)
+                                    .map_err(|e| e.to_string())
+                            },
+                            w,
+                            cx,
+                        );
+                    }
+                    Ok(Some(path)) => match vault_core::read_bounded(&path) {
+                        Ok(b) => {
+                            s.fields.clear(w, cx);
+                            s.import = Some(b);
+                            s.screen = Screen::Import;
+                            s.status.clear();
+                            cx.notify();
+                        }
+                        Err(e) => s.message(e.to_string(), true, cx),
+                    },
+                    Ok(None) => {} // User cancellation is not an error.
+                    Err(e) => s.message(e.to_string(), true, cx),
+                }
+            });
+        }));
     }
     fn sidebar(&self, cx: &mut Context<Self>) -> AnyElement {
         div()
@@ -2232,6 +2271,78 @@ mod ui_tests {
     use gpui_kit::test::TestWindowExt;
     use gpui_kit::{AppContext, TestAppContext};
     use std::sync::{Arc, Mutex};
+
+    #[gpui_kit::test]
+    fn file_prompts_cancel_export_import_and_lock_safely(cx: &mut TestAppContext) {
+        let directory = tempfile::tempdir().unwrap();
+        let vault_path = directory.path().join("dialog-test.pvault");
+        let mut vault = Vault::open(vault_path.clone()).unwrap();
+        vault.create("synthetic dialog master 123456").unwrap();
+        let encrypted = vault.export_bytes().unwrap();
+        let engine = Arc::new(Mutex::new(vault));
+        cx.update(gpui_kit::init);
+        let mut view = None;
+        let (_, cx) = cx.add_window_view(|window, cx| {
+            let ui = cx.new(|cx| Ui::new(engine.clone(), window, cx));
+            view = Some(ui.clone());
+            Root::new(ui, window, cx)
+        });
+        let view = view.unwrap();
+        cx.update(|window, cx| view.update(cx, |ui, cx| {
+            ui.screen = Screen::Main;
+            ui.export(window, cx);
+            ui.export(window, cx); // Repeated clicks must not queue more dialogs.
+        }));
+        assert!(cx.did_prompt_for_new_path());
+        cx.simulate_new_path_selection(|_| None);
+        cx.run_until_parked();
+        assert!(!cx.did_prompt_for_new_path());
+        view.read_with(cx, |ui, _| {
+            assert!(ui.file_picker.is_none());
+            assert!(!ui.busy && !ui.error);
+        });
+        let exported = directory.path().join("exported.pvault");
+        cx.update(|window, cx| view.update(cx, |ui, cx| ui.export(window, cx)));
+        cx.simulate_new_path_selection(|_| Some(exported.clone()));
+        cx.run_until_parked();
+        assert_eq!(std::fs::read(&exported).unwrap(), encrypted);
+        cx.update(|window, cx| view.update(cx, |ui, cx| {
+            ui.import_file(window, cx);
+            ui.import_file(window, cx);
+        }));
+        assert!(cx.did_prompt_for_paths());
+        cx.simulate_path_prompt_response(|options| {
+            assert!(options.files && !options.directories && !options.multiple);
+            None
+        });
+        cx.run_until_parked();
+        assert!(!cx.did_prompt_for_paths());
+        view.read_with(cx, |ui, _| assert!(ui.screen == Screen::Main && ui.import.is_none()));
+        cx.update(|window, cx| view.update(cx, |ui, cx| ui.import_file(window, cx)));
+        cx.simulate_path_prompt_response(|_| Some(vec![directory.path().join("absent.pvault")]));
+        cx.run_until_parked();
+        view.read_with(cx, |ui, _| assert!(ui.error && ui.file_picker.is_none()));
+        cx.update(|window, cx| view.update(cx, |ui, cx| ui.import_file(window, cx)));
+        cx.simulate_path_prompt_response(|_| Some(vec![exported.clone()]));
+        cx.run_until_parked();
+        view.read_with(cx, |ui, _| {
+            assert!(ui.screen == Screen::Import);
+            assert_eq!(ui.import.as_ref().unwrap(), &encrypted);
+        });
+        // Locking while the picker is pending must ignore its late selection.
+        cx.update(|window, cx| view.update(cx, |ui, cx| {
+            ui.import_file(window, cx);
+            ui.lock(window, cx);
+        }));
+        cx.simulate_path_prompt_response(|_| Some(vec![exported.clone()]));
+        cx.run_until_parked();
+        view.read_with(cx, |ui, _| {
+            assert!(ui.screen == Screen::Locked);
+            assert!(ui.file_picker.is_none() && ui.import.is_none());
+            assert!(!ui.engine.lock().unwrap().is_unlocked());
+        });
+        assert_eq!(std::fs::read(&vault_path).unwrap(), encrypted);
+    }
 
     #[gpui_kit::test]
     fn real_components_unlock_save_edit_and_lock(cx: &mut TestAppContext) {

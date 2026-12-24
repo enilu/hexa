@@ -138,5 +138,10 @@
   "Keep the unlock screen focused on a master password, one action and a short slogan.": "Keep the unlock screen focused on a master password, one action and a short slogan.",
   "Provide English, Simplified Chinese and Japanese interfaces and website pages.": "Provide English, Simplified Chinese and Japanese interfaces and website pages.",
   "Support local record management, vault locking and encrypted `.pvault` export/import without network features.": "Support local record management, vault locking and encrypted `.pvault` export/import without network features.",
-  "Release Windows installer and signed Android APK with published SHA-256 checksums.": "Release Windows installer and signed Android APK with published SHA-256 checksums."
+  "Release Windows installer and signed Android APK with published SHA-256 checksums.": "Release Windows installer and signed Android APK with published SHA-256 checksums.",
+  "Fix a Windows crash when opening the backup or restore file picker by using asynchronous native dialogs.": "Fix a Windows crash when opening the backup or restore file picker by using asynchronous native dialogs.",
+  "Ignore repeated file-picker requests and discard pending selections when the vault locks.": "Ignore repeated file-picker requests and discard pending selections when the vault locks.",
+  "Add regression coverage for file-picker cancellation, encrypted export/import and locking during selection.": "Add regression coverage for file-picker cancellation, encrypted export/import and locking during selection.",
+  "Android is rebuilt with version 0.1.1 and the existing Hexa release signing certificate; application behavior is unchanged.": "Android is rebuilt with version 0.1.1 and the existing Hexa release signing certificate; application behavior is unchanged.",
+  "More reliable Windows backups.": "More reliable Windows backups."
 }

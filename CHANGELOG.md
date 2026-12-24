@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.1 — 2026-12-24
+
+- Fix a Windows crash when opening the backup or restore file picker by using asynchronous native dialogs.
+- Ignore repeated file-picker requests and discard pending selections when the vault locks.
+- Add regression coverage for file-picker cancellation, encrypted export/import and locking during selection.
+- Android is rebuilt with version 0.1.1 and the existing Hexa release signing certificate; application behavior is unchanged.
+
 ## 0.1.0 — 2026-12-13
 
 - First stable release for Windows and Android, with a shared encrypted offline vault.
