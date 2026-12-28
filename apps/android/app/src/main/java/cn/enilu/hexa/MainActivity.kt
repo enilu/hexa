@@ -599,12 +599,7 @@ class MainActivity : ComponentActivity() {
                     OutlinedTextField(
                         value = tagInput,
                         onValueChange = {
-                            if (it.contains(',') || it.contains('，')) {
-                                tags = mergeTags(tags, splitTagTokens(it))
-                                tagInput = ""
-                            } else {
-                                tagInput = it
-                            }
+                            tagInput = it
                             onInteract()
                         },
                         placeholder = { Text(tr("ui_tags_hint"), fontSize = 12.sp) },
