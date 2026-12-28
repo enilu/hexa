@@ -10,7 +10,7 @@
         "name": "Hexa-Android-0.2.0.apk",
         "size": 7108777,
         "state": "uploaded",
-        "digest": "sha256:784d7b24bc8e05a5b24d1ebd63adfbe151014f22dcabaa9ae2b16352df21e650",
+        "digest": "sha256:5cfa0f7f59c0ff9aee21217506fb30f37894de15ba98c0060be4737c326ac5f8",
         "browser_download_url": "https://github.com/enilu/hexa/releases/download/v0.2.0/Hexa-Android-0.2.0.apk"
       },
       {
@@ -24,7 +24,7 @@
         "name": "SHA256SUMS.txt",
         "size": 180,
         "state": "uploaded",
-        "digest": "sha256:9b6188e6c9a4b7acd33fde92142e321fbef587c4ca3071c696105b8bbca132b8",
+        "digest": "sha256:759d6029527ab3bc9e7e70dcc95802d8bce9061f61514fb5a4027f2b5e061624",
         "browser_download_url": "https://github.com/enilu/hexa/releases/download/v0.2.0/SHA256SUMS.txt"
       }
     ]
