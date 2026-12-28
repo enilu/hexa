@@ -143,5 +143,10 @@
   "Ignore repeated file-picker requests and discard pending selections when the vault locks.": "ファイル選択の重複リクエストを無視し、保管庫のロック時に未完了の選択をキャンセルします。",
   "Add regression coverage for file-picker cancellation, encrypted export/import and locking during selection.": "ファイル選択のキャンセル、暗号化エクスポートとインポート、選択中のロックに関する回帰テストを追加しました。",
   "Android is rebuilt with version 0.1.1 and the existing Hexa release signing certificate; application behavior is unchanged.": "Android は既存の Hexa リリース署名証明書を使用して 0.1.1 として再ビルドしました。アプリの動作に変更はありません。",
-  "More reliable Windows backups.": "Windows のバックアップと復元をより安定して。"
+  "More reliable Windows backups.": "Windows のバックアップと復元をより安定して。",
+  "Tags, sorting and better Windows window sizing.": "タグ整理、並び替え、Windows ウィンドウ表示の改善。",
+  "Fix Windows initial window sizing and vertical placement on high-DPI displays so the titlebar stays fully visible, and remember the last window size locally.": "高 DPI 画面で Windows のタイトルバーが見切れる問題を修正し、画面の作業領域に合わせて初期サイズを調整して前回のウィンドウサイズを端末に記憶します。",
+  "Add multi-tag organization on both Windows and Android (up to 8 tags per record), with tag filtering, quick reuse and sidebar/header counts.": "Windows と Android の両方で複数タグ整理（1 件あたり最大 8 個）に対応し、タグ絞り込み、再利用、件数表示を追加しました。",
+  "Support switching list sort order (order added, recently updated, name A–Z) and expand search to match tags and notes.": "一覧の並び替え（追加順、更新順、名前順 A–Z）に対応し、検索対象をタグとメモにも拡張しました。",
+  "Upgrade the encrypted vault plaintext schema to v2 with tags while remaining backward-compatible with v1 `.pvault` files and backups.": "暗号化保管庫の平文スキーマをタグ対応の v2 に更新しました。従来の v1 `.pvault` ファイルやバックアップとも後方互換があります。"
 }

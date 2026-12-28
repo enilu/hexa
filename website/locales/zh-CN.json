@@ -143,5 +143,10 @@
   "Ignore repeated file-picker requests and discard pending selections when the vault locks.": "忽略重复的文件选择请求，并在密码库锁定时取消尚未完成的选择。",
   "Add regression coverage for file-picker cancellation, encrypted export/import and locking during selection.": "增加文件选择取消、加密导出导入及选择期间锁定的回归测试。",
   "Android is rebuilt with version 0.1.1 and the existing Hexa release signing certificate; application behavior is unchanged.": "Android 使用既有 Hexa 正式签名证书重新构建为 0.1.1，应用功能保持不变。",
-  "More reliable Windows backups.": "更稳定的 Windows 备份与恢复。"
+  "More reliable Windows backups.": "更稳定的 Windows 备份与恢复。",
+  "Tags, sorting and better Windows window sizing.": "新增标签整理、排序切换，并优化 Windows 启动窗口尺寸。",
+  "Fix Windows initial window sizing and vertical placement on high-DPI displays so the titlebar stays fully visible, and remember the last window size locally.": "修复高 DPI 缩放屏幕上 Windows 窗口标题栏被裁切的问题，自适应屏幕可用工作区并在本地记住上次窗口尺寸。",
+  "Add multi-tag organization on both Windows and Android (up to 8 tags per record), with tag filtering, quick reuse and sidebar/header counts.": "Windows 与 Android 双端新增多标签整理（每条记录最多 8 个标签），支持标签筛选、快速复用与数量统计。",
+  "Support switching list sort order (order added, recently updated, name A–Z) and expand search to match tags and notes.": "支持切换列表排序（按添加顺序、按最近更新、按名称 A–Z），并将搜索范围扩展到标签与备注。",
+  "Upgrade the encrypted vault plaintext schema to v2 with tags while remaining backward-compatible with v1 `.pvault` files and backups.": "加密密码库明文格式升级至 v2 以保存标签，完全兼容读取并自动升级旧版 v1 `.pvault` 文件与备份。"
 }

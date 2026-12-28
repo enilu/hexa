@@ -22,6 +22,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -61,6 +62,36 @@ private val Muted = Color(0xFF819079)
 
 enum class Screen { LOCK, LIST, DETAIL, EDIT, SETTINGS, CHANGE, RESTORE, GESTURE }
 
+enum class SortOrder {
+    ADDED, UPDATED, NAME;
+    fun next(): SortOrder = when (this) {
+        ADDED -> UPDATED
+        UPDATED -> NAME
+        NAME -> ADDED
+    }
+    fun label(): String = when (this) {
+        ADDED -> tr("ui_040_order_added")
+        UPDATED -> tr("ui_sort_updated")
+        NAME -> tr("ui_sort_name")
+    }
+}
+
+internal fun splitTagTokens(raw: String): List<String> =
+    raw.split(',', '，').map { it.trim() }.filter { it.isNotEmpty() }
+
+internal fun mergeTags(existing: List<String>, additions: List<String>): List<String> {
+    val result = mutableListOf<String>()
+    val seen = mutableSetOf<String>()
+    for (raw in existing + additions) {
+        val tag = raw.trim()
+        if (tag.isEmpty()) continue
+        if (seen.add(tag.lowercase()) && result.size < 8) {
+            result.add(tag)
+        }
+    }
+    return result
+}
+
 class VaultModel(app: Application) : AndroidViewModel(app) {
     private val nativeDispatcher = Executors.newSingleThreadExecutor().asCoroutineDispatcher()
     private val vault = VaultSession(app.filesDir.resolve("personal.pvault").absolutePath)
@@ -74,6 +105,8 @@ class VaultModel(app: Application) : AndroidViewModel(app) {
     var current by mutableStateOf<Record?>(null)
     var query by mutableStateOf("")
     var favorites by mutableStateOf(false)
+    var selectedTag by mutableStateOf<String?>(null)
+    var sortOrder by mutableStateOf(SortOrder.ADDED)
     var epoch by mutableIntStateOf(0)
     var autoLock by mutableIntStateOf(300)
     var importCount by mutableStateOf<Long?>(null)
@@ -134,7 +167,7 @@ class VaultModel(app: Application) : AndroidViewModel(app) {
         isOpen = false
         timer?.cancel()
         screen = Screen.LOCK
-        summaries = emptyList(); current = null; query = ""; importPassword = null; importBytes = null; importCount = null
+        summaries = emptyList(); current = null; query = ""; favorites = false; selectedTag = null; importPassword = null; importBytes = null; importCount = null
         // The native mutex serializes this with any in-progress save/derive.
         val generation = epoch
         viewModelScope.launch {
@@ -164,7 +197,25 @@ class VaultModel(app: Application) : AndroidViewModel(app) {
         if (generation != epoch) throw CancellationException(tr("ui_122_vault_is_locked"))
         return result
     }
-    private suspend fun refresh() { summaries = native { vault.summaries() }; exists = true }
+    private suspend fun refresh() {
+        summaries = native { vault.summaries() }
+        exists = true
+        val active = selectedTag?.lowercase()
+        if (active != null && summaries.none { s -> s.tags.any { it.lowercase() == active } }) {
+            selectedTag = null
+        }
+    }
+    fun allTags(): List<Pair<String, Int>> {
+        val counts = LinkedHashMap<String, Pair<String, Int>>()
+        for (item in summaries) {
+            for (tag in item.tags) {
+                val key = tag.lowercase()
+                val prev = counts[key]
+                counts[key] = if (prev == null) tag to 1 else prev.first to (prev.second + 1)
+            }
+        }
+        return counts.values.sortedWith(compareByDescending<Pair<String, Int>> { it.second }.thenBy { it.first.lowercase() })
+    }
     fun unlock(password: String, create: Boolean) = task {
         gestureEnabled = native {
             if (create) vault.create(password) else vault.unlock(password)
@@ -293,8 +344,8 @@ class MainActivity : ComponentActivity() {
         },
         bottomBar = {
             if (vm.screen in listOf(Screen.LIST, Screen.DETAIL, Screen.SETTINGS)) NavigationBar(containerColor = Color.White) {
-                NavigationBarItem(selected = vm.screen != Screen.SETTINGS && !vm.favorites, onClick = { vm.favorites = false; vm.current = null; vm.screen = Screen.LIST }, icon = { Icon(Icons.Outlined.GridView, null) }, label = { Text(tr("ui_136_vault")) })
-                NavigationBarItem(selected = vm.screen != Screen.SETTINGS && vm.favorites, onClick = { vm.favorites = true; vm.current = null; vm.screen = Screen.LIST }, icon = { Icon(Icons.Outlined.StarOutline, null) }, label = { Text(tr("ui_045_favorite")) })
+                NavigationBarItem(selected = vm.screen != Screen.SETTINGS && !vm.favorites, onClick = { vm.favorites = false; vm.selectedTag = null; vm.current = null; vm.screen = Screen.LIST }, icon = { Icon(Icons.Outlined.GridView, null) }, label = { Text(tr("ui_136_vault")) })
+                NavigationBarItem(selected = vm.screen != Screen.SETTINGS && vm.favorites, onClick = { vm.favorites = true; vm.selectedTag = null; vm.current = null; vm.screen = Screen.LIST }, icon = { Icon(Icons.Outlined.StarOutline, null) }, label = { Text(tr("ui_045_favorite")) })
                 NavigationBarItem(selected = vm.screen == Screen.SETTINGS, onClick = { vm.current = null; vm.screen = Screen.SETTINGS }, icon = { Icon(Icons.Outlined.Settings, null) }, label = { Text(tr("ui_033_settings")) })
             }
         }) { padding ->
@@ -302,28 +353,95 @@ class MainActivity : ComponentActivity() {
             when (vm.screen) {
                 Screen.LOCK -> UnlockScreen(vm, onImport)
                 Screen.LIST -> Column(Modifier.fillMaxSize().padding(horizontal = 22.dp)) {
-                    Row(Modifier.fillMaxWidth().padding(top = 20.dp, bottom = 20.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                        Text(if (vm.favorites) tr("ui_032_favorites") else tr("ui_031_all_passwords"), fontSize = 29.sp, fontWeight = FontWeight.SemiBold)
+                    val headingText = when {
+                        vm.selectedTag != null -> "#${vm.selectedTag}"
+                        vm.favorites -> tr("ui_032_favorites")
+                        else -> tr("ui_031_all_passwords")
+                    }
+                    Row(Modifier.fillMaxWidth().padding(top = 20.dp, bottom = 16.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                        Text(headingText, fontSize = 29.sp, fontWeight = FontWeight.SemiBold)
                         FilledIconButton(onClick = { vm.beginEdit() }) { Icon(Icons.Outlined.Add, tr("ui_063_add_password")) }
                     }
                     OutlinedTextField(value = vm.query, onValueChange = { vm.query = it; vm.touch() }, placeholder = { Text(tr("ui_137_search_name_or_username")) }, leadingIcon = { Icon(Icons.Outlined.Search, null) }, singleLine = true, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(12.dp))
-                    val rows = vm.summaries.filter { (!vm.favorites || it.favorite) && (it.title + " " + it.username).contains(vm.query, ignoreCase = true) }
-                    Text(tr("ui_138_count_passwords_fully_offline", "count" to rows.size), color = Muted, fontSize = 11.sp, modifier = Modifier.padding(vertical = 17.dp))
+                    val allTags = vm.allTags()
+                    if (allTags.isNotEmpty()) {
+                        LazyRow(modifier = Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            item {
+                                FilterChip(
+                                    selected = vm.selectedTag == null,
+                                    onClick = { vm.selectedTag = null; vm.touch() },
+                                    label = { Text(tr("ui_all_tags"), fontSize = 12.sp) }
+                                )
+                            }
+                            items(allTags, key = { it.first.lowercase() }) { (tag, count) ->
+                                FilterChip(
+                                    selected = vm.selectedTag?.equals(tag, ignoreCase = true) == true,
+                                    onClick = {
+                                        vm.selectedTag = if (vm.selectedTag?.equals(tag, ignoreCase = true) == true) null else tag
+                                        vm.favorites = false
+                                        vm.touch()
+                                    },
+                                    label = { Text("#$tag ($count)", fontSize = 12.sp) }
+                                )
+                            }
+                        }
+                    }
+                    val activeTag = vm.selectedTag?.lowercase()
+                    val filtered = vm.summaries.filter { item ->
+                        val matchesScope = when {
+                            activeTag != null -> item.tags.any { it.lowercase() == activeTag }
+                            vm.favorites -> item.favorite
+                            else -> true
+                        }
+                        if (!matchesScope) return@filter false
+                        if (vm.query.isEmpty()) return@filter true
+                        item.title.contains(vm.query, ignoreCase = true) ||
+                            item.username.contains(vm.query, ignoreCase = true) ||
+                            item.url.contains(vm.query, ignoreCase = true) ||
+                            item.notes.contains(vm.query, ignoreCase = true) ||
+                            item.tags.any { it.contains(vm.query, ignoreCase = true) }
+                    }
+                    val rows = when (vm.sortOrder) {
+                        SortOrder.ADDED -> filtered
+                        SortOrder.UPDATED -> filtered.sortedByDescending { it.updatedAt }
+                        SortOrder.NAME -> filtered.sortedWith(compareBy<Summary> { it.title.lowercase() }.thenBy { it.title })
+                    }
+                    Row(Modifier.fillMaxWidth().padding(vertical = 12.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                        Text(tr("ui_138_count_passwords_fully_offline", "count" to rows.size), color = Muted, fontSize = 11.sp)
+                        TextButton(onClick = { vm.sortOrder = vm.sortOrder.next(); vm.touch() }, contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)) {
+                            Text(vm.sortOrder.label(), fontSize = 11.sp, color = Muted)
+                        }
+                    }
                     LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         items(rows, key = { it.id }) { item ->
                             Card(onClick = { vm.open(item.id) }, colors = CardDefaults.cardColors(containerColor = Color.White), modifier = Modifier.fillMaxWidth()) {
                                 Row(Modifier.fillMaxWidth().padding(17.dp), verticalAlignment = Alignment.CenterVertically) {
                                     Box(Modifier.size(42.dp).background(Color(0xFFEAF1E4), RoundedCornerShape(12.dp)), contentAlignment = Alignment.Center) { Text(item.title.take(1), color = Sage, fontSize = 20.sp) }
-                                    Column(Modifier.weight(1f).padding(start = 14.dp)) { Text(item.title, fontWeight = FontWeight.Medium); Text(item.username.ifEmpty { tr("ui_036_no_username") }, fontSize = 11.sp, color = Muted) }
+                                    Column(Modifier.weight(1f).padding(start = 14.dp)) {
+                                        Text(item.title, fontWeight = FontWeight.Medium)
+                                        Text(item.username.ifEmpty { tr("ui_036_no_username") }, fontSize = 11.sp, color = Muted)
+                                        if (item.tags.isNotEmpty()) {
+                                            Row(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                                item.tags.take(3).forEach { tag ->
+                                                    Box(Modifier.background(Color(0xFFE8F0E2), RoundedCornerShape(999.dp)).padding(horizontal = 8.dp, vertical = 2.dp)) {
+                                                        Text("#$tag", fontSize = 10.sp, color = Sage)
+                                                    }
+                                                }
+                                                if (item.tags.size > 3) {
+                                                    Text("+${item.tags.size - 3}", fontSize = 10.sp, color = Muted)
+                                                }
+                                            }
+                                        }
+                                    }
                                     Icon(Icons.Outlined.ChevronRight, null, tint = Muted)
                                 }
                             }
                         }
-                        if (rows.isEmpty()) item { Text(if(vm.query.isNotEmpty()) tr("ui_139_no_matching_passwords") else tr("ui_140_no_records_yet_use_to_add_one"), color = Muted, modifier = Modifier.padding(20.dp)) }
+                        if (rows.isEmpty()) item { Text(if (vm.query.isNotEmpty() || vm.selectedTag != null) tr("ui_139_no_matching_passwords") else tr("ui_140_no_records_yet_use_to_add_one"), color = Muted, modifier = Modifier.padding(20.dp)) }
                     }
                 }
-                Screen.DETAIL -> vm.current?.let { r -> DetailScreen(r, onCopy, { vm.toggleFavorite() }, { vm.screen = Screen.EDIT }, { deleteConfirm = true }) }
-                Screen.EDIT -> EditScreen(vm.current, onSave = { vm.save(it) }, onCancel = { discardConfirm = true }, onInteract = { vm.touch() })
+                Screen.DETAIL -> vm.current?.let { r -> DetailScreen(r, onCopy, { vm.toggleFavorite() }, { vm.screen = Screen.EDIT }, { deleteConfirm = true }, onTagClick = { tag -> vm.selectedTag = tag; vm.favorites = false; vm.current = null; vm.screen = Screen.LIST }) }
+                Screen.EDIT -> EditScreen(vm.current, existingTags = vm.allTags().map { it.first }, initialTag = vm.selectedTag, onSave = { vm.save(it) }, onCancel = { discardConfirm = true }, onInteract = { vm.touch() })
                 Screen.SETTINGS -> SettingsScreen(vm, onExport, onImport)
                 Screen.CHANGE -> ChangeScreen(vm)
                 Screen.RESTORE -> RestoreScreen(vm)
@@ -406,7 +524,7 @@ class MainActivity : ComponentActivity() {
         keyboardActions = KeyboardActions(onDone = { onSubmit?.invoke() }),
         trailingIcon = { IconButton(enabled = enabled, onClick = { reveal = !reveal }) { Icon(if(reveal) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility, tr("ui_151_show_or_hide_password")) } }, modifier = Modifier.fillMaxWidth().semantics { contentDescription = label })
 }
-@Composable private fun DetailScreen(r: Record, copy: (String) -> Unit, favorite: () -> Unit, edit: () -> Unit, delete: () -> Unit) {
+@Composable private fun DetailScreen(r: Record, copy: (String) -> Unit, favorite: () -> Unit, edit: () -> Unit, delete: () -> Unit, onTagClick: (String) -> Unit) {
     var reveal by remember(r.id) { mutableStateOf(false) }
     LaunchedEffect(reveal) { if(reveal) { delay(15_000); reveal = false } }
     LazyColumn(Modifier.fillMaxSize().padding(horizontal = 23.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
@@ -414,6 +532,15 @@ class MainActivity : ComponentActivity() {
             Column(Modifier.fillMaxWidth().padding(vertical = 15.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Box(Modifier.size(66.dp).background(Color(0xFFEAF1E4), RoundedCornerShape(21.dp)), contentAlignment = Alignment.Center) { Text(r.title.take(1), fontSize = 30.sp, color = Sage) }
                 Text(r.title, fontSize = 28.sp, modifier = Modifier.padding(top = 16.dp), fontWeight = FontWeight.SemiBold)
+                if (r.tags.isNotEmpty()) {
+                    LazyRow(modifier = Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        items(r.tags) { tag ->
+                            Box(Modifier.background(Color(0xFFE8F0E2), RoundedCornerShape(999.dp)).clickable { onTagClick(tag) }.padding(horizontal = 12.dp, vertical = 4.dp)) {
+                                Text("#$tag", fontSize = 12.sp, color = Sage)
+                            }
+                        }
+                    }
+                }
                 Row { TextButton(onClick = favorite) { Text(if(r.favorite) tr("ui_152_favorited") else tr("ui_153_favorite")) }; TextButton(onClick = edit) { Text(tr("ui_154_edit")) } }
             }
         }
@@ -434,17 +561,74 @@ class MainActivity : ComponentActivity() {
         }
     }
 }
-@Composable private fun EditScreen(r: Record?, onSave: (Record) -> Unit, onCancel: () -> Unit, onInteract: () -> Unit) {
+@Composable private fun EditScreen(r: Record?, existingTags: List<String>, initialTag: String?, onSave: (Record) -> Unit, onCancel: () -> Unit, onInteract: () -> Unit) {
     var title by remember { mutableStateOf(r?.title ?: "") }; var user by remember { mutableStateOf(r?.username ?: "") }
     var password by remember { mutableStateOf(r?.password ?: "") }; var url by remember { mutableStateOf(r?.url ?: "") }; var notes by remember { mutableStateOf(r?.notes ?: "") }
+    var tags by remember { mutableStateOf(r?.tags ?: listOfNotNull(initialTag)) }
+    var tagInput by remember { mutableStateOf("") }
+    val commitTag = {
+        val tokens = splitTagTokens(tagInput)
+        if (tokens.isNotEmpty()) {
+            tags = mergeTags(tags, tokens)
+            tagInput = ""
+            onInteract()
+        }
+    }
+    val suggestions = existingTags.filter { cand -> tags.none { it.equals(cand, ignoreCase = true) } }.take(12)
     LazyColumn(Modifier.fillMaxSize().padding(horizontal = 23.dp), verticalArrangement = Arrangement.spacedBy(15.dp)) {
         item { Text(if(r == null) tr("ui_063_add_password") else tr("ui_046_edit_password"), fontSize = 26.sp, fontWeight = FontWeight.SemiBold) }
         item { OutlinedTextField(title, { title = it; onInteract() }, label = { Text(tr("ui_069_name")) }, modifier = Modifier.fillMaxWidth(), singleLine = true) }
         item { OutlinedTextField(user, { user = it; onInteract() }, label = { Text(tr("ui_049_username")) }, modifier = Modifier.fillMaxWidth(), singleLine = true) }
         item { SecretInput(password, { password = it; onInteract() }, tr("ui_070_password")) }
         item { OutlinedTextField(url, { url = it; onInteract() }, label = { Text(tr("ui_157_url_text_only")) }, modifier = Modifier.fillMaxWidth(), singleLine = true) }
+        item {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(tr("ui_tags"), fontSize = 12.sp, color = Muted)
+                if (tags.isNotEmpty()) {
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        items(tags) { tag ->
+                            InputChip(
+                                selected = true,
+                                onClick = { tags = tags.filterNot { it.equals(tag, ignoreCase = true) }; onInteract() },
+                                label = { Text("#$tag ×", fontSize = 12.sp) }
+                            )
+                        }
+                    }
+                }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    OutlinedTextField(
+                        value = tagInput,
+                        onValueChange = {
+                            if (it.contains(',') || it.contains('，')) {
+                                tags = mergeTags(tags, splitTagTokens(it))
+                                tagInput = ""
+                            } else {
+                                tagInput = it
+                            }
+                            onInteract()
+                        },
+                        placeholder = { Text(tr("ui_tags_hint"), fontSize = 12.sp) },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                        keyboardActions = KeyboardActions(onDone = { commitTag() }),
+                        modifier = Modifier.weight(1f)
+                    )
+                    OutlinedButton(onClick = commitTag, enabled = tagInput.isNotBlank()) { Text(tr("ui_add_tag")) }
+                }
+                if (suggestions.isNotEmpty()) {
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        items(suggestions) { cand ->
+                            AssistChip(
+                                onClick = { tags = mergeTags(tags, listOf(cand)); onInteract() },
+                                label = { Text("+ #$cand", fontSize = 11.sp) }
+                            )
+                        }
+                    }
+                }
+            }
+        }
         item { OutlinedTextField(notes, { notes = it; onInteract() }, label = { Text(tr("ui_053_notes")) }, modifier = Modifier.fillMaxWidth(), minLines = 3) }
-        item { Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) { OutlinedButton(onClick = onCancel, modifier = Modifier.weight(1f)) { Text(tr("ui_017_cancel")) }; Button(onClick = { onSave(Record(r?.id ?: "", title, user, password, url, notes, r?.favorite ?: false, r?.createdAt ?: 0, r?.updatedAt ?: 0)) }, enabled = title.isNotBlank() && password.isNotEmpty(), modifier = Modifier.weight(1f)) { Text(tr("ui_075_save_password")) } }; Spacer(Modifier.height(30.dp)) }
+        item { Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) { OutlinedButton(onClick = onCancel, modifier = Modifier.weight(1f)) { Text(tr("ui_017_cancel")) }; Button(onClick = { val finalTags = mergeTags(tags, splitTagTokens(tagInput)); onSave(Record(r?.id ?: "", title, user, password, url, notes, finalTags, r?.favorite ?: false, r?.createdAt ?: 0, r?.updatedAt ?: 0)) }, enabled = title.isNotBlank() && password.isNotEmpty(), modifier = Modifier.weight(1f)) { Text(tr("ui_075_save_password")) } }; Spacer(Modifier.height(30.dp)) }
     }
 }
 @Composable private fun SettingsScreen(vm: VaultModel, export: () -> Unit, restore: () -> Unit) {

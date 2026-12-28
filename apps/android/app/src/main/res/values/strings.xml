@@ -9,7 +9,7 @@
     <string name="ui_004_e_g_github_email_home_wi_fi" formatted="false">e.g. GitHub, email, home Wi-Fi</string>
     <string name="ui_005_email_phone_number_or_username" formatted="false">Email, phone number or username</string>
     <string name="ui_006_enter_the_password_to_save" formatted="false">Enter the password to save</string>
-    <string name="ui_007_search_name_username_or_url" formatted="false">Search name, username or URL</string>
+    <string name="ui_007_search_name_username_or_url" formatted="false">Search name, username, URL, tag or notes</string>
     <string name="ui_008_add_a_note_about_this_password" formatted="false">Add a note about this password…</string>
     <string name="ui_009_finishing_encryption_please_wait_before_cl" formatted="false">Finishing encryption. Please wait before closing.</string>
     <string name="ui_010_processing_the_local_encrypted_file" formatted="false">Processing the local encrypted file…</string>
@@ -139,7 +139,7 @@
     <string name="ui_134_copied_clearing_will_be_attempted_after_30" formatted="false">Copied; clearing will be attempted after 30 seconds</string>
     <string name="ui_135_back" formatted="false">Back</string>
     <string name="ui_136_vault" formatted="false">Vault</string>
-    <string name="ui_137_search_name_or_username" formatted="false">Search name or username</string>
+    <string name="ui_137_search_name_or_username" formatted="false">Search name, username, tag or notes</string>
     <string name="ui_138_count_passwords_fully_offline" formatted="false">{count} passwords · Fully offline</string>
     <string name="ui_139_no_matching_passwords" formatted="false">No matching passwords</string>
     <string name="ui_140_no_records_yet_use_to_add_one" formatted="false">No records yet. Use + to add one</string>
@@ -217,6 +217,8 @@
     <string name="ui_212_vault_state_is_unavailable" formatted="false">Vault state is unavailable</string>
     <string name="ui_a_quiet_place_for_your_secrets" formatted="false">A QUIET PLACE FOR YOUR SECRETS</string>
     <string name="ui_about_hexa" formatted="false">About Hexa</string>
+    <string name="ui_add_tag" formatted="false">Add</string>
+    <string name="ui_all_tags" formatted="false">All</string>
     <string name="ui_file_filter" formatted="false">Hexa encrypted vault (*.pvault)</string>
     <string name="ui_invalid_input_prefix" formatted="false">Invalid input:</string>
     <string name="ui_language" formatted="false">Language</string>
@@ -224,9 +226,17 @@
     <string name="ui_make_it_yours" formatted="false">MAKE IT YOURS</string>
     <string name="ui_master_unrecoverable" formatted="false">Your master password cannot be recovered.</string>
     <string name="ui_more" formatted="false">More</string>
+    <string name="ui_no_tags" formatted="false">No tags</string>
     <string name="ui_restore_backup" formatted="false">Restore from backup</string>
     <string name="ui_slogan" formatted="false">Just passwords. Simply secure.</string>
+    <string name="ui_sort_name" formatted="false">Name A–Z</string>
+    <string name="ui_sort_updated" formatted="false">Recently updated ↓</string>
     <string name="ui_system_language" formatted="false">System default</string>
+    <string name="ui_tag_error_duplicate" formatted="false">Duplicate tags are not allowed</string>
+    <string name="ui_tag_error_length" formatted="false">Tag must contain 1–32 characters</string>
+    <string name="ui_tag_error_limit" formatted="false">At most 8 tags are allowed per record</string>
+    <string name="ui_tags" formatted="false">Tags</string>
+    <string name="ui_tags_hint" formatted="false">Add tags, separated by comma or Enter (up to 8)</string>
     <string name="ui_unlock" formatted="false">Unlock</string>
     <string name="ui_unlock_password_hint_create" formatted="false">Master password · 12+ characters</string>
     <string name="ui_your_private_collection" formatted="false">YOUR PRIVATE COLLECTION</string>

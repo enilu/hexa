@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0 — 2026-12-28
+
+- Fix Windows initial window sizing and vertical placement on high-DPI displays so the titlebar stays fully visible, and remember the last window size locally.
+- Add multi-tag organization on both Windows and Android (up to 8 tags per record), with tag filtering, quick reuse and sidebar/header counts.
+- Support switching list sort order (order added, recently updated, name A–Z) and expand search to match tags and notes.
+- Upgrade the encrypted vault plaintext schema to v2 with tags while remaining backward-compatible with v1 `.pvault` files and backups.
+
 ## 0.1.1 — 2026-12-24
 
 - Fix a Windows crash when opening the backup or restore file picker by using asynchronous native dialogs.

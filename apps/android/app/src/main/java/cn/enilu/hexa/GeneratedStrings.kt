@@ -216,6 +216,8 @@ internal fun stringResourceId(key: String): Int = when (key) {
     "ui_212_vault_state_is_unavailable" -> R.string.ui_212_vault_state_is_unavailable
     "ui_a_quiet_place_for_your_secrets" -> R.string.ui_a_quiet_place_for_your_secrets
     "ui_about_hexa" -> R.string.ui_about_hexa
+    "ui_add_tag" -> R.string.ui_add_tag
+    "ui_all_tags" -> R.string.ui_all_tags
     "ui_file_filter" -> R.string.ui_file_filter
     "ui_invalid_input_prefix" -> R.string.ui_invalid_input_prefix
     "ui_language" -> R.string.ui_language
@@ -223,9 +225,17 @@ internal fun stringResourceId(key: String): Int = when (key) {
     "ui_make_it_yours" -> R.string.ui_make_it_yours
     "ui_master_unrecoverable" -> R.string.ui_master_unrecoverable
     "ui_more" -> R.string.ui_more
+    "ui_no_tags" -> R.string.ui_no_tags
     "ui_restore_backup" -> R.string.ui_restore_backup
     "ui_slogan" -> R.string.ui_slogan
+    "ui_sort_name" -> R.string.ui_sort_name
+    "ui_sort_updated" -> R.string.ui_sort_updated
     "ui_system_language" -> R.string.ui_system_language
+    "ui_tag_error_duplicate" -> R.string.ui_tag_error_duplicate
+    "ui_tag_error_length" -> R.string.ui_tag_error_length
+    "ui_tag_error_limit" -> R.string.ui_tag_error_limit
+    "ui_tags" -> R.string.ui_tags
+    "ui_tags_hint" -> R.string.ui_tags_hint
     "ui_unlock" -> R.string.ui_unlock
     "ui_unlock_password_hint_create" -> R.string.ui_unlock_password_hint_create
     "ui_your_private_collection" -> R.string.ui_your_private_collection

@@ -26,6 +26,14 @@ const GREEN: u32 = 0x27644e;
 const LINE: u32 = 0xe5ebe1;
 const PAPER: u32 = 0xf7f9f4;
 const SOFT: u32 = 0xeaf1e5;
+const DEFAULT_WINDOW_WIDTH: f32 = 1120.;
+const DEFAULT_WINDOW_HEIGHT: f32 = 740.;
+const MIN_WINDOW_WIDTH: f32 = 880.;
+const MIN_WINDOW_HEIGHT: f32 = 580.;
+const WINDOW_MARGIN_X: f32 = 48.;
+const WINDOW_MARGIN_TOP: f32 = 44.;
+const WINDOW_MARGIN_BOTTOM: f32 = 48.;
+const WINDOW_PREF_FILE: &str = "ui-window";
 actions!(hexa, [LockNow, NewEntry, SaveEntry, QuitApp, CancelForm]);
 // Local embedded assets only.
 
@@ -87,22 +95,48 @@ enum Screen {
     Change,
     Import,
 }
-#[derive(Clone, Copy)]
+#[derive(Clone)]
 enum Nav {
     All,
     Favorites,
+    Tag(String),
     New,
     Settings,
     Cancel,
     Quit,
     Edit,
 }
+#[derive(Clone, Copy, PartialEq)]
+enum SortOrder {
+    Added,
+    Updated,
+    Name,
+}
+impl SortOrder {
+    fn next(self) -> Self {
+        match self {
+            Self::Added => Self::Updated,
+            Self::Updated => Self::Name,
+            Self::Name => Self::Added,
+        }
+    }
+    fn label(self) -> &'static str {
+        match self {
+            Self::Added => tr("ui_040_order_added"),
+            Self::Updated => tr("ui_sort_updated"),
+            Self::Name => tr("ui_sort_name"),
+        }
+    }
+}
 struct Row {
     id: Uuid,
     title: String,
     user: String,
     url: String,
+    notes: String,
+    tags: Vec<String>,
     favorite: bool,
+    updated_at: i64,
 }
 struct Inputs {
     master: Entity<InputState>,
@@ -112,6 +146,7 @@ struct Inputs {
     user: Entity<InputState>,
     password: Entity<InputState>,
     url: Entity<InputState>,
+    tags: Entity<InputState>,
     search: Entity<InputState>,
     notes: Entity<TextareaState>,
 }
@@ -138,6 +173,7 @@ impl Inputs {
             user: field(cx, w, tr("ui_005_email_phone_number_or_username"), false),
             password: field(cx, w, tr("ui_006_enter_the_password_to_save"), true),
             url: field(cx, w, "https://", false),
+            tags: field(cx, w, tr("ui_tags_hint"), false),
             search: field(cx, w, tr("ui_007_search_name_username_or_url"), false),
             notes: cx.new(|cx| {
                 TextareaState::new(w, cx)
@@ -168,6 +204,8 @@ impl Inputs {
         self.search.update(cx, |s, cx| {
             s.set_placeholder(tr("ui_007_search_name_username_or_url"), w, cx)
         });
+        self.tags
+            .update(cx, |s, cx| s.set_placeholder(tr("ui_tags_hint"), w, cx));
         self.notes.update(cx, |s, cx| {
             s.set_placeholder(tr("ui_008_add_a_note_about_this_password"), w, cx)
         });
@@ -181,6 +219,7 @@ impl Inputs {
             &self.user,
             &self.password,
             &self.url,
+            &self.tags,
             &self.search,
         ] {
             f.update(cx, |s, cx| s.set_value("", w, cx));
@@ -208,7 +247,11 @@ struct Ui {
     rows: Vec<Row>,
     selected: Option<Entry>,
     edit_id: Option<Uuid>,
+    edit_tags: Vec<String>,
     favorites: bool,
+    selected_tag: Option<String>,
+    sort: SortOrder,
+    window_pref_dir: Option<PathBuf>,
     dirty: bool,
     busy: bool,
     pending_lock: bool,
@@ -259,6 +302,24 @@ impl Ui {
                 }
             }));
         }
+        subs.push(cx.subscribe_in(&fields.tags, w, |s, _, ev, w, cx| {
+            s.last_activity = Instant::now();
+            match ev {
+                InputEvent::Change => {
+                    let raw = s.fields.tags.read(cx).value().to_string();
+                    if raw.contains(',') || raw.contains('，') {
+                        s.commit_tag_input(w, cx);
+                    } else if s.screen == Screen::Edit {
+                        s.dirty = true;
+                        cx.notify();
+                    }
+                }
+                InputEvent::PressEnter { .. } if s.screen == Screen::Edit => {
+                    s.commit_tag_input(w, cx);
+                }
+                _ => {}
+            }
+        }));
         subs.push(cx.subscribe_in(&fields.notes, w, |s, _, ev, _, cx| {
             s.last_activity = Instant::now();
             if matches!(ev, InputEvent::Change) {
@@ -289,6 +350,9 @@ impl Ui {
                     s.navigate(Nav::Quit, w, cx);
                     false
                 } else {
+                    if let Some(dir) = &s.window_pref_dir {
+                        save_window_size(dir, w.bounds().size);
+                    }
                     s.engine.lock().unwrap().lock();
                     true
                 }
@@ -303,7 +367,11 @@ impl Ui {
             rows: vec![],
             selected: None,
             edit_id: None,
+            edit_tags: vec![],
             favorites: false,
+            selected_tag: None,
+            sort: SortOrder::Added,
+            window_pref_dir: None,
             dirty: false,
             busy: false,
             pending_lock: false,
@@ -346,9 +414,22 @@ impl Ui {
                 title: e.title.clone(),
                 user: e.username.clone(),
                 url: e.url.clone(),
+                notes: e.notes.clone(),
+                tags: e.tags.clone(),
                 favorite: e.favorite,
+                updated_at: e.updated_at,
             })
             .collect();
+        if let Some(tag) = &self.selected_tag {
+            let lower = tag.to_lowercase();
+            let exists = self
+                .rows
+                .iter()
+                .any(|r| r.tags.iter().any(|t| t.to_lowercase() == lower));
+            if !exists {
+                self.selected_tag = None;
+            }
+        }
         let id = self
             .selected
             .as_ref()
@@ -359,6 +440,68 @@ impl Ui {
             .or_else(|| v.entries().ok().and_then(|entries| entries.first()))
             .cloned();
         self.exists = v.exists();
+    }
+    fn all_tags(&self) -> Vec<(String, usize)> {
+        let mut counts: Vec<(String, String, usize)> = Vec::new();
+        for row in &self.rows {
+            for tag in &row.tags {
+                let lower = tag.to_lowercase();
+                if let Some(item) = counts.iter_mut().find(|(k, _, _)| *k == lower) {
+                    item.2 += 1;
+                } else {
+                    counts.push((lower, tag.clone(), 1));
+                }
+            }
+        }
+        counts.sort_by(|a, b| b.2.cmp(&a.2).then_with(|| a.0.cmp(&b.0)));
+        counts.into_iter().map(|(_, label, n)| (label, n)).collect()
+    }
+    fn split_tag_tokens(raw: &str) -> Vec<String> {
+        raw.split([',', '，'])
+            .map(|s| s.trim().to_string())
+            .filter(|s| !s.is_empty())
+            .collect()
+    }
+    fn commit_tag_input(&mut self, w: &mut Window, cx: &mut Context<Self>) {
+        let raw = self.fields.tags.read(cx).value().to_string();
+        let tokens = Self::split_tag_tokens(&raw);
+        if tokens.is_empty() {
+            Self::set(&self.fields.tags, "", w, cx);
+            return;
+        }
+        let mut combined = self.edit_tags.clone();
+        combined.extend(tokens);
+        match vault_core::normalize_tags(combined) {
+            Ok(tags) => {
+                self.edit_tags = tags;
+                Self::set(&self.fields.tags, "", w, cx);
+                self.dirty = true;
+                self.status.clear();
+                self.error = false;
+                cx.notify();
+            }
+            Err(e) => self.message(e.to_string(), true, cx),
+        }
+    }
+    fn add_existing_tag(&mut self, tag: String, cx: &mut Context<Self>) {
+        let mut combined = self.edit_tags.clone();
+        combined.push(tag);
+        match vault_core::normalize_tags(combined) {
+            Ok(tags) => {
+                self.edit_tags = tags;
+                self.dirty = true;
+                self.status.clear();
+                self.error = false;
+                cx.notify();
+            }
+            Err(e) => self.message(e.to_string(), true, cx),
+        }
+    }
+    fn remove_edit_tag(&mut self, tag: &str, cx: &mut Context<Self>) {
+        let lower = tag.to_lowercase();
+        self.edit_tags.retain(|t| t.to_lowercase() != lower);
+        self.dirty = true;
+        cx.notify();
     }
     fn run<F>(&mut self, work: F, w: &mut Window, cx: &mut Context<Self>)
     where
@@ -468,6 +611,7 @@ impl Ui {
                 self.screen = Screen::Main;
                 self.dirty = false;
                 self.edit_id = None;
+                self.edit_tags.clear();
                 self.import = None;
                 self.fields.clear(w, cx);
                 if let Some(id) = self.pending_select.take() {
@@ -494,6 +638,9 @@ impl Ui {
         self.rows.clear();
         self.import = None;
         self.edit_id = None;
+        self.edit_tags.clear();
+        self.selected_tag = None;
+        self.favorites = false;
         self.dirty = false;
         self.reveal_until = None;
         self.fields.clear(w, cx);
@@ -547,6 +694,15 @@ impl Ui {
                 );
             }
             Screen::Edit => {
+                let mut combined_tags = self.edit_tags.clone();
+                combined_tags.extend(Self::split_tag_tokens(&self.fields.tags.read(cx).value()));
+                let tags = match vault_core::normalize_tags(combined_tags) {
+                    Ok(tags) => tags,
+                    Err(e) => {
+                        self.message(e.to_string(), true, cx);
+                        return;
+                    }
+                };
                 let entry = Entry::new(
                     Self::value(&self.fields.title, cx).to_string(),
                     Self::value(&self.fields.user, cx).to_string(),
@@ -557,6 +713,7 @@ impl Ui {
                 match entry {
                     Err(e) => self.message(e.to_string(), true, cx),
                     Ok(mut e) => {
+                        e.tags = tags;
                         if let Some(id) = self.edit_id {
                             e.id = id;
                             e.favorite = self.selected.as_ref().is_some_and(|e| e.favorite);
@@ -618,6 +775,7 @@ impl Ui {
                     .child(muted(tr("ui_023_your_unsaved_edits_will_be_cleared")))
                     .footer({
                         let weak = weak.clone();
+                        let nav = nav.clone();
                         div().h_flex().gap_3().justify_end().children(vec![
                             Button::new("keep-editing")
                                 .label(tr("ui_024_keep_editing"))
@@ -627,6 +785,7 @@ impl Ui {
                                 .label(tr("ui_025_discard_changes"))
                                 .on_click(move |_, w, cx| {
                                     w.close_dialog(cx);
+                                    let nav = nav.clone();
                                     let _ = weak.update(cx, |s, cx| {
                                         s.dirty = false;
                                         s.go(nav, w, cx);
@@ -646,18 +805,28 @@ impl Ui {
         self.reveal_until = None;
         match nav {
             Nav::Quit => {
+                if let Some(dir) = &self.window_pref_dir {
+                    save_window_size(dir, w.bounds().size);
+                }
                 self.engine.lock().unwrap().lock();
                 cx.quit();
                 return;
             }
             Nav::All | Nav::Favorites => {
                 self.favorites = matches!(nav, Nav::Favorites);
+                self.selected_tag = None;
+                self.screen = Screen::Main;
+            }
+            Nav::Tag(tag) => {
+                self.favorites = false;
+                self.selected_tag = Some(tag);
                 self.screen = Screen::Main;
             }
             Nav::Settings => self.screen = Screen::Settings,
             Nav::New | Nav::Edit => {
                 let edit = matches!(nav, Nav::Edit);
                 self.fields.clear(w, cx);
+                self.edit_tags.clear();
                 self.edit_id = if edit {
                     self.selected.as_ref().map(|e| e.id)
                 } else {
@@ -669,10 +838,13 @@ impl Ui {
                         Self::set(&self.fields.user, e.username.clone(), w, cx);
                         Self::set(&self.fields.password, e.password.clone(), w, cx);
                         Self::set(&self.fields.url, e.url.clone(), w, cx);
+                        self.edit_tags = e.tags.clone();
                         self.fields
                             .notes
                             .update(cx, |s, cx| s.set_value(e.notes.clone(), w, cx));
                     }
+                } else if let Some(tag) = &self.selected_tag {
+                    self.edit_tags.push(tag.clone());
                 }
                 self.screen = Screen::Edit;
                 self.dirty = false;
@@ -680,6 +852,7 @@ impl Ui {
             }
             Nav::Cancel => {
                 self.fields.clear(w, cx);
+                self.edit_tags.clear();
                 self.import = None;
                 self.screen = if self.engine.lock().unwrap().is_unlocked() {
                     Screen::Main
@@ -747,6 +920,7 @@ impl Ui {
             &self.fields.title,
             &self.fields.user,
             &self.fields.url,
+            &self.fields.tags,
             &self.fields.search,
         ] {
             if field.focus_handle(cx).is_focused(w) {
@@ -888,9 +1062,14 @@ impl Ui {
         }));
     }
     fn sidebar(&self, cx: &mut Context<Self>) -> AnyElement {
+        let total_count = self.rows.len();
+        let fav_count = self.rows.iter().filter(|r| r.favorite).count();
+        let tags = self.all_tags();
+        let has_tags = !tags.is_empty();
+        let selected_tag_lower = self.selected_tag.as_ref().map(|t| t.to_lowercase());
         div()
             .v_flex()
-            .w(px(208.))
+            .w(px(216.))
             .flex_shrink_0()
             .h_full()
             .bg(rgb(0xf1f5ed))
@@ -902,7 +1081,7 @@ impl Ui {
             .child(logo())
             .child(
                 div()
-                    .mt(px(44.))
+                    .mt(px(36.))
                     .mb_3()
                     .px_3()
                     .text_size(px(11.))
@@ -913,7 +1092,8 @@ impl Ui {
                 "all",
                 tr("ui_031_all_passwords"),
                 IconName::LayoutDashboard,
-                !self.favorites && self.screen == Screen::Main,
+                !self.favorites && self.selected_tag.is_none() && self.screen == Screen::Main,
+                Some(total_count),
                 Nav::All,
                 cx,
             ))
@@ -921,16 +1101,69 @@ impl Ui {
                 "favorites",
                 tr("ui_032_favorites"),
                 IconName::Star,
-                self.favorites && self.screen == Screen::Main,
+                self.favorites && self.selected_tag.is_none() && self.screen == Screen::Main,
+                Some(fav_count),
                 Nav::Favorites,
                 cx,
             ))
-            .child(div().flex_1())
+            .when(has_tags, |d| {
+                d.child(
+                    div()
+                        .mt_4()
+                        .mb_2()
+                        .px_3()
+                        .text_size(px(11.))
+                        .text_color(rgb(MUTED))
+                        .child(tr("ui_tags")),
+                )
+                .child(
+                    div()
+                        .id("sidebar-tags")
+                        .v_flex()
+                        .flex_1()
+                        .min_h_0()
+                        .overflow_y_scroll()
+                        .gap_1()
+                        .children(tags.into_iter().enumerate().map(|(idx, (tag, count))| {
+                            let active = self.screen == Screen::Main
+                                && selected_tag_lower
+                                    .as_deref()
+                                    .is_some_and(|s| s == tag.to_lowercase());
+                            let nav_tag = tag.clone();
+                            div()
+                                .h_flex()
+                                .items_center()
+                                .rounded_lg()
+                                .when(active, |d| d.bg(rgb(0xe0ebda)))
+                                .child(
+                                    Button::new(SharedString::from(format!("sidebar-tag-{idx}")))
+                                        .ghost()
+                                        .small()
+                                        .label(format!("# {tag}"))
+                                        .flex_1()
+                                        .justify_start()
+                                        .disabled(self.busy)
+                                        .on_click(cx.listener(move |s, _, w, cx| {
+                                            s.navigate(Nav::Tag(nav_tag.clone()), w, cx)
+                                        })),
+                                )
+                                .child(
+                                    div()
+                                        .pr_3()
+                                        .text_size(px(10.))
+                                        .text_color(rgb(MUTED))
+                                        .child(count.to_string()),
+                                )
+                        })),
+                )
+            })
+            .when(!has_tags, |d| d.child(div().flex_1()))
             .child(self.nav_button(
                 "settings",
                 tr("ui_033_settings"),
                 IconName::Settings,
                 self.screen == Screen::Settings,
+                None,
                 Nav::Settings,
                 cx,
             ))
@@ -967,37 +1200,79 @@ impl Ui {
         title: &'static str,
         icon: IconName,
         active: bool,
+        count: Option<usize>,
         nav: Nav,
         cx: &mut Context<Self>,
     ) -> AnyElement {
         div()
+            .h_flex()
+            .items_center()
             .rounded_lg()
-            .mb_2()
+            .mb_1()
             .when(active, |d| d.bg(rgb(0xe0ebda)))
             .child(
                 Button::new(id)
                     .ghost()
                     .label(title)
                     .icon(icon)
-                    .w_full()
+                    .flex_1()
                     .justify_start()
                     .disabled(self.busy)
-                    .on_click(cx.listener(move |s, _, w, cx| s.navigate(nav, w, cx))),
+                    .on_click(cx.listener(move |s, _, w, cx| s.navigate(nav.clone(), w, cx))),
             )
+            .when_some(count, |d, n| {
+                d.child(
+                    div()
+                        .pr_3()
+                        .text_size(px(10.))
+                        .text_color(rgb(MUTED))
+                        .child(n.to_string()),
+                )
+            })
             .into_any_element()
     }
     fn list(&self, cx: &mut Context<Self>) -> AnyElement {
         let query = self.fields.search.read(cx).value().to_lowercase();
-        let rows: Vec<_> = self
+        let selected_tag_lower = self.selected_tag.as_ref().map(|t| t.to_lowercase());
+        let mut rows: Vec<_> = self
             .rows
             .iter()
             .filter(|r| {
-                (!self.favorites || r.favorite)
-                    && format!("{} {} {}", r.title, r.user, r.url)
-                        .to_lowercase()
-                        .contains(&query)
+                let matches_scope = if let Some(tag) = selected_tag_lower.as_deref() {
+                    r.tags.iter().any(|t| t.to_lowercase() == tag)
+                } else {
+                    !self.favorites || r.favorite
+                };
+                if !matches_scope {
+                    return false;
+                }
+                if query.is_empty() {
+                    return true;
+                }
+                r.title.to_lowercase().contains(&query)
+                    || r.user.to_lowercase().contains(&query)
+                    || r.url.to_lowercase().contains(&query)
+                    || r.notes.to_lowercase().contains(&query)
+                    || r.tags.iter().any(|t| t.to_lowercase().contains(&query))
             })
             .collect();
+        match self.sort {
+            SortOrder::Added => {}
+            SortOrder::Updated => rows.sort_by(|a, b| b.updated_at.cmp(&a.updated_at)),
+            SortOrder::Name => rows.sort_by(|a, b| {
+                a.title
+                    .to_lowercase()
+                    .cmp(&b.title.to_lowercase())
+                    .then_with(|| a.title.cmp(&b.title))
+            }),
+        }
+        let list_title = if let Some(tag) = &self.selected_tag {
+            format!("#{tag}")
+        } else if self.favorites {
+            tr("ui_032_favorites").into()
+        } else {
+            tr("ui_031_all_passwords").into()
+        };
         let list = div()
             .id("records")
             .v_flex()
@@ -1010,6 +1285,8 @@ impl Ui {
             .children(rows.iter().map(|r| {
                 let id = r.id;
                 let active = self.selected.as_ref().is_some_and(|e| e.id == id);
+                let visible_tags: Vec<String> = r.tags.iter().take(3).cloned().collect();
+                let extra_tags = r.tags.len().saturating_sub(3);
                 div()
                     .id(SharedString::from(id.to_string()))
                     .h_flex()
@@ -1047,7 +1324,36 @@ impl Ui {
                                     } else {
                                         r.user.clone()
                                     }),
-                            ),
+                            )
+                            .when(!visible_tags.is_empty(), |d| {
+                                d.child(
+                                    div()
+                                        .h_flex()
+                                        .flex_wrap()
+                                        .gap_1()
+                                        .pt(px(2.))
+                                        .children(visible_tags.into_iter().map(|tag| {
+                                            div()
+                                                .px(px(6.))
+                                                .py(px(1.))
+                                                .rounded_full()
+                                                .bg(rgb(0xe8f0e2))
+                                                .text_size(px(10.))
+                                                .text_color(rgb(GREEN))
+                                                .child(format!("#{tag}"))
+                                        }))
+                                        .when(extra_tags > 0, |d| {
+                                            d.child(
+                                                div()
+                                                    .px(px(5.))
+                                                    .py(px(1.))
+                                                    .text_size(px(10.))
+                                                    .text_color(rgb(MUTED))
+                                                    .child(format!("+{extra_tags}")),
+                                            )
+                                        }),
+                                )
+                            }),
                     )
                     .when(r.favorite, |d| {
                         d.child(Icon::new(IconName::Star).size_3().text_color(rgb(0x8a9e7f)))
@@ -1060,7 +1366,7 @@ impl Ui {
                         .px_4()
                         .text_size(px(12.))
                         .text_color(rgb(MUTED))
-                        .child(if query.is_empty() {
+                        .child(if query.is_empty() && self.selected_tag.is_none() {
                             tr("ui_037_no_records_yet_use_to_add_one")
                         } else {
                             tr("ui_038_no_matching_passwords")
@@ -1090,14 +1396,7 @@ impl Ui {
                             .justify_between()
                             .mt_2()
                             .mb_5()
-                            .child(heading(
-                                if self.favorites {
-                                    tr("ui_032_favorites")
-                                } else {
-                                    tr("ui_031_all_passwords")
-                                },
-                                24.,
-                            ))
+                            .child(heading(list_title, 24.))
                             .child(
                                 Button::new("add")
                                     .primary()
@@ -1119,6 +1418,7 @@ impl Ui {
                     .h_flex()
                     .px_6()
                     .pb_3()
+                    .items_center()
                     .justify_between()
                     .text_size(px(10.))
                     .text_color(rgb(MUTED))
@@ -1126,7 +1426,18 @@ impl Ui {
                         "ui_039_count_passwords",
                         &[("count", rows.len().to_string())],
                     ))
-                    .child(tr("ui_040_order_added")),
+                    .child(
+                        Button::new("sort-toggle")
+                            .ghost()
+                            .xsmall()
+                            .label(self.sort.label())
+                            .disabled(self.busy)
+                            .on_click(cx.listener(|s, _, _, cx| {
+                                s.sort = s.sort.next();
+                                s.last_activity = Instant::now();
+                                cx.notify();
+                            })),
+                    ),
             )
             .child(list)
             .into_any_element()
@@ -1223,7 +1534,44 @@ impl Ui {
                                                 .to_string()
                                         },
                                     ))
-                                    .when(e.favorite, |d| d.child(pill(tr("ui_048_favorited")))),
+                                    .when(e.favorite || !e.tags.is_empty(), |d| {
+                                        d.child(
+                                            div()
+                                                .h_flex()
+                                                .flex_wrap()
+                                                .gap_2()
+                                                .when(e.favorite, |d| {
+                                                    d.child(pill(tr("ui_048_favorited")))
+                                                })
+                                                .children(e.tags.iter().enumerate().map(
+                                                    |(idx, tag)| {
+                                                        let nav_tag = tag.clone();
+                                                        div()
+                                                            .id(SharedString::from(format!(
+                                                                "detail-tag-{idx}"
+                                                            )))
+                                                            .px_3()
+                                                            .py_1()
+                                                            .rounded_full()
+                                                            .bg(rgb(0xe8f0e2))
+                                                            .text_size(px(11.))
+                                                            .text_color(rgb(GREEN))
+                                                            .cursor_pointer()
+                                                            .hover(|d| d.bg(rgb(0xdbe7d2)))
+                                                            .on_click(cx.listener(
+                                                                move |s, _, w, cx| {
+                                                                    s.navigate(
+                                                                        Nav::Tag(nav_tag.clone()),
+                                                                        w,
+                                                                        cx,
+                                                                    )
+                                                                },
+                                                            ))
+                                                            .child(format!("#{tag}"))
+                                                    },
+                                                )),
+                                        )
+                                    }),
                             ),
                     )
                     .child(
@@ -1457,6 +1805,7 @@ impl Ui {
                     tr("ui_071_url_text_only_never_opened_online"),
                     Input::new(&self.fields.url).disabled(self.busy),
                 ))
+                .child(self.tag_editor(cx))
                 .child(field(
                     tr("ui_053_notes"),
                     Textarea::new(&self.fields.notes)
@@ -1522,6 +1871,99 @@ impl Ui {
             .p_10()
             .child(form)
             .into_any_element()
+    }
+    fn tag_editor(&self, cx: &mut Context<Self>) -> AnyElement {
+        let selected_lower: Vec<String> = self.edit_tags.iter().map(|t| t.to_lowercase()).collect();
+        let suggestions: Vec<String> = self
+            .all_tags()
+            .into_iter()
+            .map(|(tag, _)| tag)
+            .filter(|tag| !selected_lower.contains(&tag.to_lowercase()))
+            .take(12)
+            .collect();
+        field(
+            tr("ui_tags"),
+            div()
+                .v_flex()
+                .gap_2()
+                .when(!self.edit_tags.is_empty(), |d| {
+                    d.child(
+                        div()
+                            .h_flex()
+                            .flex_wrap()
+                            .gap_2()
+                            .children(self.edit_tags.iter().enumerate().map(|(idx, tag)| {
+                                let tag_for_remove = tag.clone();
+                                div()
+                                    .id(SharedString::from(format!("edit-tag-remove-{idx}")))
+                                    .h_flex()
+                                    .items_center()
+                                    .gap_1()
+                                    .px_3()
+                                    .py_1()
+                                    .rounded_full()
+                                    .bg(rgb(0xe0ebda))
+                                    .text_size(px(11.))
+                                    .text_color(rgb(GREEN))
+                                    .cursor_pointer()
+                                    .hover(|d| d.bg(rgb(0xd4e4cc)))
+                                    .on_click(cx.listener(move |s, _, _, cx| {
+                                        if !s.busy {
+                                            s.remove_edit_tag(&tag_for_remove, cx);
+                                        }
+                                    }))
+                                    .child(format!("#{tag}"))
+                                    .child(div().text_color(rgb(MUTED)).child("×"))
+                            })),
+                    )
+                })
+                .child(
+                    div()
+                        .h_flex()
+                        .gap_2()
+                        .items_center()
+                        .child(
+                            div()
+                                .flex_1()
+                                .child(Input::new(&self.fields.tags).disabled(self.busy)),
+                        )
+                        .child(
+                            Button::new("add-tag")
+                                .label(tr("ui_add_tag"))
+                                .disabled(self.busy)
+                                .on_click(cx.listener(|s, _, w, cx| s.commit_tag_input(w, cx))),
+                        ),
+                )
+                .when(!suggestions.is_empty(), |d| {
+                    d.child(
+                        div()
+                            .h_flex()
+                            .flex_wrap()
+                            .gap_1()
+                            .children(suggestions.into_iter().enumerate().map(|(idx, tag)| {
+                                let tag_for_add = tag.clone();
+                                div()
+                                    .id(SharedString::from(format!("edit-tag-suggest-{idx}")))
+                                    .px_2()
+                                    .py(px(2.))
+                                    .rounded_full()
+                                    .border_1()
+                                    .border_color(rgb(LINE))
+                                    .bg(rgb(PAPER))
+                                    .text_size(px(10.))
+                                    .text_color(rgb(MUTED))
+                                    .cursor_pointer()
+                                    .hover(|d| d.bg(rgb(SOFT)).text_color(rgb(GREEN)))
+                                    .on_click(cx.listener(move |s, _, _, cx| {
+                                        if !s.busy {
+                                            s.add_existing_tag(tag_for_add.clone(), cx);
+                                        }
+                                    }))
+                                    .child(format!("+ #{tag}"))
+                            })),
+                    )
+                }),
+        )
     }
     fn language_picker(&self, cx: &mut Context<Self>) -> AnyElement {
         div()
@@ -2066,6 +2508,14 @@ fn start() -> anyhow::Result<()> {
     let engine = Arc::new(Mutex::new(Vault::open(dir.join("personal.pvault"))?));
     language::init(&dir);
     #[cfg(feature = "ui-review")]
+    let pref_dir = if review_dir.is_some() {
+        None
+    } else {
+        Some(dir.clone())
+    };
+    #[cfg(not(feature = "ui-review"))]
+    let pref_dir = Some(dir.clone());
+    #[cfg(feature = "ui-review")]
     if review_dir.is_some() {
         if let Ok(code) = std::env::var("HEXA_REVIEW_LANGUAGE") {
             language::set(&code).map_err(anyhow::Error::msg)?;
@@ -2110,14 +2560,25 @@ fn start() -> anyhow::Result<()> {
                 }
             })
             .detach();
+            let saved_size = pref_dir.as_deref().and_then(load_window_size);
+            let bounds = match cx.primary_display() {
+                Some(display) => initial_window_bounds(display.visible_bounds(), saved_size),
+                None => Bounds::new(
+                    point(px(WINDOW_MARGIN_X * 0.5), px(WINDOW_MARGIN_TOP)),
+                    saved_size.unwrap_or_else(|| {
+                        size(px(DEFAULT_WINDOW_WIDTH), px(DEFAULT_WINDOW_HEIGHT))
+                    }),
+                ),
+            };
+            let min_size = size(
+                px(MIN_WINDOW_WIDTH).min(bounds.size.width),
+                px(MIN_WINDOW_HEIGHT).min(bounds.size.height),
+            );
+            let window_pref_dir = pref_dir.clone();
             gpui_kit::open_window(
                 WindowOptions {
-                    window_bounds: Some(WindowBounds::centered(
-                        None,
-                        size(px(1180.), px(800.)),
-                        cx,
-                    )),
-                    window_min_size: Some(size(px(1020.), px(700.))),
+                    window_bounds: Some(WindowBounds::Windowed(bounds)),
+                    window_min_size: Some(min_size),
                     titlebar: Some(TitlebarOptions {
                         title: Some(tr("ui_111_hexa_offline_password_vault").into()),
                         ..Default::default()
@@ -2127,9 +2588,8 @@ fn start() -> anyhow::Result<()> {
                 cx,
                 move |w, cx| {
                     cx.new(|cx| {
-                        let ui = Ui::new(engine, w, cx);
-                        #[cfg(feature = "ui-review")]
-                        let mut ui = ui;
+                        let mut ui = Ui::new(engine, w, cx);
+                        ui.window_pref_dir = window_pref_dir;
                         #[cfg(feature = "ui-review")]
                         if let Some(p) = review_dir {
                             ui.prepare_review(p, w, cx);
@@ -2141,6 +2601,49 @@ fn start() -> anyhow::Result<()> {
             .detach_and_log_err(cx);
         });
     Ok(())
+}
+
+fn initial_window_bounds(
+    visible: Bounds<Pixels>,
+    saved: Option<gpui_kit::gpui::Size<Pixels>>,
+) -> Bounds<Pixels> {
+    let preferred =
+        saved.unwrap_or_else(|| size(px(DEFAULT_WINDOW_WIDTH), px(DEFAULT_WINDOW_HEIGHT)));
+    let vis_w = f32::from(visible.size.width);
+    let vis_h = f32::from(visible.size.height);
+    let max_w = (vis_w - WINDOW_MARGIN_X).max(400.);
+    let max_h = (vis_h - WINDOW_MARGIN_TOP - WINDOW_MARGIN_BOTTOM).max(320.);
+    let width = f32::from(preferred.width)
+        .min(max_w)
+        .max(MIN_WINDOW_WIDTH.min(max_w));
+    let height = f32::from(preferred.height)
+        .min(max_h)
+        .max(MIN_WINDOW_HEIGHT.min(max_h));
+    let origin_x = f32::from(visible.origin.x) + ((vis_w - width) * 0.5).max(WINDOW_MARGIN_X * 0.5);
+    let usable_top = f32::from(visible.origin.y) + WINDOW_MARGIN_TOP;
+    let usable_h = (vis_h - WINDOW_MARGIN_TOP - WINDOW_MARGIN_BOTTOM).max(0.);
+    let origin_y = usable_top + ((usable_h - height) * 0.5).max(0.);
+    Bounds::new(point(px(origin_x), px(origin_y)), size(px(width), px(height)))
+}
+
+fn load_window_size(dir: &std::path::Path) -> Option<gpui_kit::gpui::Size<Pixels>> {
+    let text = std::fs::read_to_string(dir.join(WINDOW_PREF_FILE)).ok()?;
+    let (w, h) = text.trim().split_once('x')?;
+    let w: f32 = w.parse().ok()?;
+    let h: f32 = h.parse().ok()?;
+    if w.is_finite() && h.is_finite() && w >= 400. && h >= 320. && w <= 7680. && h <= 4320. {
+        Some(size(px(w), px(h)))
+    } else {
+        None
+    }
+}
+
+fn save_window_size(dir: &std::path::Path, current: gpui_kit::gpui::Size<Pixels>) {
+    let w = f32::from(current.width).round();
+    let h = f32::from(current.height).round();
+    if w >= 400. && h >= 320. && w <= 7680. && h <= 4320. {
+        let _ = std::fs::write(dir.join(WINDOW_PREF_FILE), format!("{w:.0}x{h:.0}"));
+    }
 }
 #[cfg(feature = "ui-review")]
 impl Ui {
@@ -2266,10 +2769,14 @@ mod tests {
 
 #[cfg(all(test, feature = "ui-review"))]
 mod ui_tests {
-    use super::{Entry, Nav, Screen, Ui, Vault};
+    use super::{
+        initial_window_bounds, load_window_size, save_window_size, Entry, Nav, Screen, SortOrder,
+        Ui, Vault, DEFAULT_WINDOW_HEIGHT, DEFAULT_WINDOW_WIDTH, WINDOW_MARGIN_BOTTOM,
+        WINDOW_MARGIN_TOP, WINDOW_MARGIN_X,
+    };
     use gpui_kit::component::Root;
     use gpui_kit::test::TestWindowExt;
-    use gpui_kit::{AppContext, TestAppContext};
+    use gpui_kit::{point, px, size, AppContext, Bounds, TestAppContext};
     use std::sync::{Arc, Mutex};
 
     #[gpui_kit::test]
@@ -2475,6 +2982,110 @@ mod ui_tests {
             assert!(ui.selected.is_none());
             assert!(ui.fields.password.read(cx).value().is_empty());
             assert!(!ui.engine.lock().unwrap().is_unlocked());
+        });
+    }
+
+    #[test]
+    fn window_bounds_keep_titlebar_visible_on_scaled_displays() {
+        // 1920x1080 at 150% DPI leaves roughly 1280x688 logical work area.
+        let small = Bounds::new(point(px(0.), px(0.)), size(px(1280.), px(688.)));
+        let b = initial_window_bounds(small, None);
+        assert!(f32::from(b.origin.y) >= WINDOW_MARGIN_TOP);
+        assert!(f32::from(b.origin.y + b.size.height) <= 688. - WINDOW_MARGIN_BOTTOM + 1.);
+        assert!(f32::from(b.size.width) <= 1280. - WINDOW_MARGIN_X + 1.);
+
+        // Saved oversized window size is clamped to the current display.
+        let clamped = initial_window_bounds(small, Some(size(px(2400.), px(1500.))));
+        assert!(f32::from(clamped.origin.y) >= WINDOW_MARGIN_TOP);
+        assert!(f32::from(clamped.size.height) <= 688. - WINDOW_MARGIN_TOP - WINDOW_MARGIN_BOTTOM + 1.);
+
+        // Large display uses preferred default size and centers cleanly.
+        let large = Bounds::new(point(px(0.), px(0.)), size(px(1920.), px(1040.)));
+        let centered = initial_window_bounds(large, None);
+        assert_eq!(centered.size, size(px(DEFAULT_WINDOW_WIDTH), px(DEFAULT_WINDOW_HEIGHT)));
+        assert!(f32::from(centered.origin.y) > WINDOW_MARGIN_TOP);
+
+        // Window size persistence roundtrip.
+        let dir = tempfile::tempdir().unwrap();
+        save_window_size(dir.path(), size(px(1024.), px(640.)));
+        assert_eq!(load_window_size(dir.path()), Some(size(px(1024.), px(640.))));
+    }
+
+    #[gpui_kit::test]
+    fn tags_sorting_and_notes_search_work_in_ui(cx: &mut TestAppContext) {
+        let directory = tempfile::tempdir().unwrap();
+        let mut vault = Vault::open(directory.path().join("tags-ui.pvault")).unwrap();
+        let password = "synthetic UI master 123456";
+        vault.create(password).unwrap();
+        let mut first = Entry::new(
+            "Zeta".into(),
+            "zeta@example.invalid".into(),
+            "pass-z".into(),
+            "".into(),
+            "special keyword note".into(),
+        )
+        .unwrap();
+        first.tags = vec!["风鸟".into(), "测试".into()];
+        vault.put(first).unwrap();
+        let mut second = Entry::new(
+            "Alpha".into(),
+            "alpha@example.invalid".into(),
+            "pass-a".into(),
+            "".into(),
+            "".into(),
+        )
+        .unwrap();
+        second.tags = vec!["个人".into()];
+        vault.put(second).unwrap();
+        vault.lock();
+        let engine = Arc::new(Mutex::new(vault));
+        cx.update(gpui_kit::init);
+        let mut view = None;
+        let (_, cx) = cx.add_window_view(|window, cx| {
+            let ui = cx.new(|cx| Ui::new(engine.clone(), window, cx));
+            view = Some(ui.clone());
+            Root::new(ui, window, cx)
+        });
+        let view = view.unwrap();
+        cx.update(|window, cx| {
+            view.update(cx, |ui, cx| Ui::set(&ui.fields.master, password, window, cx));
+            window.render_frame(cx);
+            window.click("unlock", cx);
+        });
+        cx.run_until_parked();
+        view.read_with(cx, |ui, _| {
+            assert_eq!(ui.rows.len(), 2);
+            assert_eq!(ui.all_tags().len(), 3);
+            assert!(ui.sort == SortOrder::Added);
+        });
+        // Add a new record with comma-separated tags and verify persistence.
+        cx.update(|window, cx| {
+            window.render_frame(cx);
+            window.click("add", cx);
+            view.update(cx, |ui, cx| {
+                Ui::set(&ui.fields.title, "Beta", window, cx);
+                Ui::set(&ui.fields.password, "pass-b", window, cx);
+                Ui::set(&ui.fields.tags, "风鸟，API", window, cx);
+            });
+            window.render_frame(cx);
+            window.click("form-save", cx);
+        });
+        cx.run_until_parked();
+        view.read_with(cx, |ui, _| {
+            assert_eq!(ui.selected.as_ref().unwrap().tags, vec!["风鸟", "API"]);
+        });
+        // Cycle sort order and filter by sidebar tag.
+        cx.update(|window, cx| {
+            window.render_frame(cx);
+            window.click("sort-toggle", cx);
+            window.render_frame(cx);
+            window.click("sort-toggle", cx);
+            window.render_frame(cx);
+            window.click("sidebar-tag-0", cx);
+        });
+        view.read_with(cx, |ui, _| {
+            assert!(ui.sort == SortOrder::Name);
+            assert_eq!(ui.selected_tag.as_deref(), Some("风鸟"));
         });
     }
 }

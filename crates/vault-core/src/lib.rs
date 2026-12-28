@@ -22,6 +22,9 @@ pub const MAX_FILE: usize = 16 * 1024 * 1024;
 const MAX_PLAIN: usize = 10 * 1024 * 1024;
 const HEADER: usize = 76;
 const MAGIC: &[u8; 8] = b"PVAULT01";
+const SCHEMA_VERSION: u32 = 2;
+pub const MAX_TAGS: usize = 8;
+pub const MAX_TAG_CHARS: usize = 32;
 
 #[derive(thiserror::Error, Debug)]
 pub enum Error {
@@ -54,12 +57,36 @@ pub struct Entry {
     pub password: String,
     pub url: String,
     pub notes: String,
+    #[serde(default)]
+    pub tags: Vec<String>,
     #[zeroize(skip)]
     pub favorite: bool,
     #[zeroize(skip)]
     pub created_at: i64,
     #[zeroize(skip)]
     pub updated_at: i64,
+}
+
+pub fn normalize_tags(tags: impl IntoIterator<Item = String>) -> Result<Vec<String>> {
+    let mut out = Vec::new();
+    let mut seen = HashSet::new();
+    for raw in tags {
+        let tag = raw.trim();
+        if tag.is_empty() {
+            continue;
+        }
+        if tag.chars().count() > MAX_TAG_CHARS || tag.len() > 128 {
+            return Err(Error::Validation("Tag must contain 1–32 characters"));
+        }
+        let key = tag.to_lowercase();
+        if seen.insert(key) {
+            if out.len() >= MAX_TAGS {
+                return Err(Error::Validation("At most 8 tags are allowed per record"));
+            }
+            out.push(tag.to_string());
+        }
+    }
+    Ok(out)
 }
 
 impl Entry {
@@ -78,6 +105,7 @@ impl Entry {
             password,
             url,
             notes,
+            tags: vec![],
             favorite: false,
             created_at: now,
             updated_at: now,
@@ -97,6 +125,23 @@ impl Entry {
         if self.username.len() > 1024 || self.url.len() > 2048 || self.notes.len() > 32768 {
             return Err(Error::Validation("Field exceeds the length limit"));
         }
+        if self.tags.len() > MAX_TAGS {
+            return Err(Error::Validation("At most 8 tags are allowed per record"));
+        }
+        let mut seen = HashSet::new();
+        for tag in &self.tags {
+            let trimmed = tag.trim();
+            if trimmed.is_empty()
+                || trimmed != tag
+                || tag.chars().count() > MAX_TAG_CHARS
+                || tag.len() > 128
+            {
+                return Err(Error::Validation("Tag must contain 1–32 characters"));
+            }
+            if !seen.insert(tag.to_lowercase()) {
+                return Err(Error::Validation("Duplicate tags are not allowed"));
+            }
+        }
         Ok(())
     }
 }
@@ -110,11 +155,16 @@ struct Data {
 }
 impl Data {
     fn validate(&self) -> Result<()> {
-        if self.schema_version != 1 || self.entries.len() > 10000 {
+        if (self.schema_version != 1 && self.schema_version != SCHEMA_VERSION)
+            || self.entries.len() > 10000
+        {
             return Err(Error::Format);
         }
         let mut ids = HashSet::new();
         for entry in &self.entries {
+            if self.schema_version == 1 && !entry.tags.is_empty() {
+                return Err(Error::Format);
+            }
             entry.validate().map_err(|_| Error::Format)?;
             if !ids.insert(entry.id) {
                 return Err(Error::Format);
@@ -300,7 +350,7 @@ impl Vault {
         let h = header()?;
         let key = derive(password, &h)?;
         let data = Data {
-            schema_version: 1,
+            schema_version: SCHEMA_VERSION,
             vault_id: random_uuid()?,
             entries: vec![],
         };
@@ -330,11 +380,12 @@ impl Vault {
             .ok_or(Error::Validation("Record not found"))
     }
     pub fn put(&mut self, mut entry: Entry) -> Result<()> {
+        entry.tags = normalize_tags(std::mem::take(&mut entry.tags))?;
         entry.validate()?;
         entry.updated_at = now();
         let s = self.session.as_ref().ok_or(Error::Locked)?;
         let mut data = Data {
-            schema_version: 1,
+            schema_version: SCHEMA_VERSION,
             vault_id: s.data.vault_id,
             entries: s.data.entries.clone(),
         };
@@ -349,7 +400,7 @@ impl Vault {
     pub fn delete(&mut self, id: Uuid) -> Result<()> {
         let s = self.session.as_ref().ok_or(Error::Locked)?;
         let mut data = Data {
-            schema_version: 1,
+            schema_version: SCHEMA_VERSION,
             vault_id: s.data.vault_id,
             entries: s.data.entries.clone(),
         };
@@ -370,7 +421,8 @@ impl Vault {
             return Err(Error::Locked);
         }
         check_password(new, true)?;
-        let verified = decode(&read_bounded(&self.path)?, old)?;
+        let mut verified = decode(&read_bounded(&self.path)?, old)?;
+        verified.data.schema_version = SCHEMA_VERSION;
         let h = header()?;
         let key = derive(new, &h)?;
         let (bytes, _) = encode(&verified.data, &key, &h)?;
@@ -622,5 +674,38 @@ mod tests {
         assert_eq!(v.entries().unwrap().len(), 1);
         fs::remove_dir(&path).unwrap();
         fs::write(&path, old).unwrap();
+    }
+    #[test]
+    fn tags_roundtrip_validation_and_v1_fixture_compat() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("tags.pvault");
+        let mut v = Vault::open(&path).unwrap();
+        v.create(PASS).unwrap();
+        let mut e = Entry::new("Work".into(), "u".into(), "p".into(), "".into(), "".into()).unwrap();
+        e.tags = vec![" 风鸟 ".into(), "测试".into(), "风鸟".into(), "".into(), "API".into(), "api".into()];
+        let id = e.id;
+        v.put(e).unwrap();
+        assert_eq!(v.get(id).unwrap().tags, vec!["风鸟", "测试", "API"]);
+        let exported = v.export_bytes().unwrap();
+        let mut other = Vault::open(dir.path().join("other.pvault")).unwrap();
+        other.import_bytes(&exported, PASS).unwrap();
+        assert_eq!(other.get(id).unwrap().tags, vec!["风鸟", "测试", "API"]);
+
+        let mut too_many = Entry::new("Many".into(), "".into(), "p".into(), "".into(), "".into()).unwrap();
+        too_many.tags = (0..=MAX_TAGS).map(|i| format!("t{i}")).collect();
+        assert!(v.put(too_many).is_err());
+
+        let mut too_long = Entry::new("Long".into(), "".into(), "p".into(), "".into(), "".into()).unwrap();
+        too_long.tags = vec!["a".repeat(MAX_TAG_CHARS + 1)];
+        assert!(v.put(too_long).is_err());
+
+        let fixture_dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/fixtures");
+        for name in ["windows.pvault", "android-roundtrip.pvault"] {
+            let bytes = fs::read(fixture_dir.join(name)).unwrap();
+            let mut compat = Vault::open(dir.path().join(name)).unwrap();
+            compat.import_bytes(&bytes, "interop-test 主密码 123456").unwrap();
+            assert_eq!(compat.entries().unwrap().len(), 1);
+            assert!(compat.entries().unwrap()[0].tags.is_empty());
+        }
     }
 }

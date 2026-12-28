@@ -8,7 +8,7 @@
     <string name="ui_004_e_g_github_email_home_wi_fi" formatted="false">例：GitHub、メール、自宅の Wi-Fi</string>
     <string name="ui_005_email_phone_number_or_username" formatted="false">メール、電話番号、ユーザー名</string>
     <string name="ui_006_enter_the_password_to_save" formatted="false">保存するパスワードを入力</string>
-    <string name="ui_007_search_name_username_or_url" formatted="false">名前、ユーザー名、URL を検索</string>
+    <string name="ui_007_search_name_username_or_url" formatted="false">名前、ユーザー名、URL、タグ、メモを検索</string>
     <string name="ui_008_add_a_note_about_this_password" formatted="false">このパスワードのメモを入力…</string>
     <string name="ui_009_finishing_encryption_please_wait_before_cl" formatted="false">暗号化中です。完了するまでお待ちください。</string>
     <string name="ui_010_processing_the_local_encrypted_file" formatted="false">ローカルの暗号化ファイルを処理中…</string>
@@ -138,7 +138,7 @@
     <string name="ui_134_copied_clearing_will_be_attempted_after_30" formatted="false">コピーしました。30 秒後に消去を試みます</string>
     <string name="ui_135_back" formatted="false">戻る</string>
     <string name="ui_136_vault" formatted="false">保管庫</string>
-    <string name="ui_137_search_name_or_username" formatted="false">名前またはユーザー名を検索</string>
+    <string name="ui_137_search_name_or_username" formatted="false">名前、ユーザー名、タグ、メモを検索</string>
     <string name="ui_138_count_passwords_fully_offline" formatted="false">{count} 件のパスワード · 完全オフライン</string>
     <string name="ui_139_no_matching_passwords" formatted="false">一致するパスワードがありません</string>
     <string name="ui_140_no_records_yet_use_to_add_one" formatted="false">記録がありません。右上の＋から追加できます</string>
@@ -216,6 +216,8 @@
     <string name="ui_212_vault_state_is_unavailable" formatted="false">保管庫の状態を取得できません</string>
     <string name="ui_a_quiet_place_for_your_secrets" formatted="false">秘密に静かな居場所を</string>
     <string name="ui_about_hexa" formatted="false">Hexa について</string>
+    <string name="ui_add_tag" formatted="false">追加</string>
+    <string name="ui_all_tags" formatted="false">すべて</string>
     <string name="ui_file_filter" formatted="false">Hexa 暗号化保管庫 (*.pvault)</string>
     <string name="ui_invalid_input_prefix" formatted="false">入力内容が無効です：</string>
     <string name="ui_language" formatted="false">言語</string>
@@ -223,9 +225,17 @@
     <string name="ui_make_it_yours" formatted="false">自分に合う設定</string>
     <string name="ui_master_unrecoverable" formatted="false">マスターパスワードは復旧できません。</string>
     <string name="ui_more" formatted="false">その他</string>
+    <string name="ui_no_tags" formatted="false">タグなし</string>
     <string name="ui_restore_backup" formatted="false">バックアップから復元</string>
     <string name="ui_slogan" formatted="false">パスワードだけ。シンプルに、安心を。</string>
+    <string name="ui_sort_name" formatted="false">名前順 A–Z</string>
+    <string name="ui_sort_updated" formatted="false">更新順 ↓</string>
     <string name="ui_system_language" formatted="false">システム設定</string>
+    <string name="ui_tag_error_duplicate" formatted="false">重複するタグは追加できません</string>
+    <string name="ui_tag_error_length" formatted="false">タグは 1〜32 文字で入力してください</string>
+    <string name="ui_tag_error_limit" formatted="false">1 件の記録に追加できるタグは最大 8 個です</string>
+    <string name="ui_tags" formatted="false">タグ</string>
+    <string name="ui_tags_hint" formatted="false">タグを入力（Enter またはカンマで追加、最大 8 個）</string>
     <string name="ui_unlock" formatted="false">ロック解除</string>
     <string name="ui_unlock_password_hint_create" formatted="false">マスターパスワード · 12 文字以上</string>
     <string name="ui_your_private_collection" formatted="false">あなただけの保管庫</string>

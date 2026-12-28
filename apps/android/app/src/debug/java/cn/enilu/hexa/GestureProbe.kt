@@ -16,7 +16,7 @@ internal fun runGestureChecks(context: Context): String {
     var vault = VaultSession(path.absolutePath)
     try {
         vault.create(master)
-        vault.save(Record("", "Synthetic", "test@example.invalid", "synthetic password", "", "", false, 0, 0))
+        vault.save(Record("", "Synthetic", "test@example.invalid", "synthetic password", "", "", emptyList(), false, 0, 0))
         check(runCatching { vault.createGestureToken("wrong master", pattern) }.isFailure)
         val token = vault.createGestureToken(master, pattern)
         store.enable(token)

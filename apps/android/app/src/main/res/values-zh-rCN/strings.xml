@@ -8,7 +8,7 @@
     <string name="ui_004_e_g_github_email_home_wi_fi" formatted="false">例如：GitHub、邮箱、家里的 Wi-Fi</string>
     <string name="ui_005_email_phone_number_or_username" formatted="false">邮箱、手机号或用户名</string>
     <string name="ui_006_enter_the_password_to_save" formatted="false">输入需要保存的密码</string>
-    <string name="ui_007_search_name_username_or_url" formatted="false">搜索名称、用户名或网址</string>
+    <string name="ui_007_search_name_username_or_url" formatted="false">搜索名称、用户名、网址、标签或备注</string>
     <string name="ui_008_add_a_note_about_this_password" formatted="false">关于这条密码，记点什么…</string>
     <string name="ui_009_finishing_encryption_please_wait_before_cl" formatted="false">正在完成加密操作，请稍后再关闭。</string>
     <string name="ui_010_processing_the_local_encrypted_file" formatted="false">正在处理本地加密文件…</string>
@@ -138,7 +138,7 @@
     <string name="ui_134_copied_clearing_will_be_attempted_after_30" formatted="false">已复制；30 秒后尝试清除</string>
     <string name="ui_135_back" formatted="false">返回</string>
     <string name="ui_136_vault" formatted="false">密码本</string>
-    <string name="ui_137_search_name_or_username" formatted="false">搜索名称、用户名</string>
+    <string name="ui_137_search_name_or_username" formatted="false">搜索名称、用户名、标签或备注</string>
     <string name="ui_138_count_passwords_fully_offline" formatted="false">{count} 条密码 · 完全离线</string>
     <string name="ui_139_no_matching_passwords" formatted="false">没有找到匹配的密码</string>
     <string name="ui_140_no_records_yet_use_to_add_one" formatted="false">还没有记录，点击右上角新增</string>
@@ -216,6 +216,8 @@
     <string name="ui_212_vault_state_is_unavailable" formatted="false">密码本状态异常</string>
     <string name="ui_a_quiet_place_for_your_secrets" formatted="false">给秘密一处安静的归所</string>
     <string name="ui_about_hexa" formatted="false">关于 Hexa</string>
+    <string name="ui_add_tag" formatted="false">添加</string>
+    <string name="ui_all_tags" formatted="false">全部</string>
     <string name="ui_file_filter" formatted="false">Hexa 加密密码本 (*.pvault)</string>
     <string name="ui_invalid_input_prefix" formatted="false">输入不符合要求：</string>
     <string name="ui_language" formatted="false">语言</string>
@@ -223,9 +225,17 @@
     <string name="ui_make_it_yours" formatted="false">按你的习惯设置</string>
     <string name="ui_master_unrecoverable" formatted="false">主密码无法找回，请妥善保管。</string>
     <string name="ui_more" formatted="false">更多</string>
+    <string name="ui_no_tags" formatted="false">暂无标签</string>
     <string name="ui_restore_backup" formatted="false">从备份恢复</string>
     <string name="ui_slogan" formatted="false">只管密码，简单安心。</string>
+    <string name="ui_sort_name" formatted="false">按名称 A–Z</string>
+    <string name="ui_sort_updated" formatted="false">按最近更新 ↓</string>
     <string name="ui_system_language" formatted="false">跟随系统</string>
+    <string name="ui_tag_error_duplicate" formatted="false">不允许重复的标签</string>
+    <string name="ui_tag_error_length" formatted="false">标签需为 1–32 个字符</string>
+    <string name="ui_tag_error_limit" formatted="false">每条记录最多添加 8 个标签</string>
+    <string name="ui_tags" formatted="false">标签</string>
+    <string name="ui_tags_hint" formatted="false">输入标签，按回车或逗号添加（最多 8 个）</string>
     <string name="ui_unlock" formatted="false">解锁</string>
     <string name="ui_unlock_password_hint_create" formatted="false">主密码 · 至少 12 位</string>
     <string name="ui_your_private_collection" formatted="false">你的私人收藏</string>

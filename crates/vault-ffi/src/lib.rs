@@ -20,7 +20,12 @@ pub struct Summary {
     pub id: String,
     pub title: String,
     pub username: String,
+    pub url: String,
+    pub notes: String,
+    pub tags: Vec<String>,
     pub favorite: bool,
+    pub created_at: i64,
+    pub updated_at: i64,
 }
 #[derive(uniffi::Record)]
 pub struct Record {
@@ -30,6 +35,7 @@ pub struct Record {
     pub password: String,
     pub url: String,
     pub notes: String,
+    pub tags: Vec<String>,
     pub favorite: bool,
     pub created_at: i64,
     pub updated_at: i64,
@@ -43,6 +49,7 @@ impl From<&Entry> for Record {
             password: e.password.clone(),
             url: e.url.clone(),
             notes: e.notes.clone(),
+            tags: e.tags.clone(),
             favorite: e.favorite,
             created_at: e.created_at,
             updated_at: e.updated_at,
@@ -121,7 +128,12 @@ impl VaultSession {
                 id: e.id.to_string(),
                 title: e.title.clone(),
                 username: e.username.clone(),
+                url: e.url.clone(),
+                notes: e.notes.clone(),
+                tags: e.tags.clone(),
                 favorite: e.favorite,
+                created_at: e.created_at,
+                updated_at: e.updated_at,
             })
             .collect())
     }
@@ -147,6 +159,7 @@ impl VaultSession {
         if !record.id.is_empty() {
             e.id = record.id.parse().map_err(|_| err("Record not found"))?;
         }
+        e.tags = record.tags;
         e.favorite = record.favorite;
         self.inner
             .lock()

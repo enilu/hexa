@@ -143,5 +143,10 @@
   "Ignore repeated file-picker requests and discard pending selections when the vault locks.": "Ignore repeated file-picker requests and discard pending selections when the vault locks.",
   "Add regression coverage for file-picker cancellation, encrypted export/import and locking during selection.": "Add regression coverage for file-picker cancellation, encrypted export/import and locking during selection.",
   "Android is rebuilt with version 0.1.1 and the existing Hexa release signing certificate; application behavior is unchanged.": "Android is rebuilt with version 0.1.1 and the existing Hexa release signing certificate; application behavior is unchanged.",
-  "More reliable Windows backups.": "More reliable Windows backups."
+  "More reliable Windows backups.": "More reliable Windows backups.",
+  "Tags, sorting and better Windows window sizing.": "Tags, sorting and better Windows window sizing.",
+  "Fix Windows initial window sizing and vertical placement on high-DPI displays so the titlebar stays fully visible, and remember the last window size locally.": "Fix Windows initial window sizing and vertical placement on high-DPI displays so the titlebar stays fully visible, and remember the last window size locally.",
+  "Add multi-tag organization on both Windows and Android (up to 8 tags per record), with tag filtering, quick reuse and sidebar/header counts.": "Add multi-tag organization on both Windows and Android (up to 8 tags per record), with tag filtering, quick reuse and sidebar/header counts.",
+  "Support switching list sort order (order added, recently updated, name A–Z) and expand search to match tags and notes.": "Support switching list sort order (order added, recently updated, name A–Z) and expand search to match tags and notes.",
+  "Upgrade the encrypted vault plaintext schema to v2 with tags while remaining backward-compatible with v1 `.pvault` files and backups.": "Upgrade the encrypted vault plaintext schema to v2 with tags while remaining backward-compatible with v1 `.pvault` files and backups."
 }
