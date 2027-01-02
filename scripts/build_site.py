@@ -47,6 +47,12 @@ def translate_html(source, language):
     return re.sub(r'(?:alt|aria-label)="([^"]+)"', replace, source)
 
 
+def ecosystem_links(language):
+    mp_base = 'https://microapp.store/' if language == 'en' else ('https://microapp.store/zh-CN/' if language == 'zh-CN' else 'https://microapp.store/ja/')
+    blog_base = 'https://blog.enilu.cn/' if language == 'zh-CN' else 'https://blog.enilu.cn/en/'
+    return f'<a href="{mp_base}">Microapp Store</a><a href="{blog_base}">Blog</a>'
+
+
 def language_context(language, route):
     prefix, label, code = LANGUAGES[language]
     links, alternates = [], []
@@ -56,7 +62,7 @@ def language_context(language, route):
         links.append(f'<a href="{url}" lang="{lang}" hreflang="{lang}"{current}>{other_label}</a>')
         alternates.append(f'<link rel="alternate" hreflang="{lang}" href="{SITE_URL}{other_prefix}{route}">')
     alternates.append(f'<link rel="alternate" hreflang="x-default" href="{SITE_URL}{route}">')
-    return dict(language=language, language_name=label, language_code=code, og_locale={'en': 'en_US', 'zh-CN': 'zh_CN', 'ja': 'ja_JP'}[language],
+    return dict(cross_links=ecosystem_links(language),language=language, language_name=label, language_code=code, og_locale={'en': 'en_US', 'zh-CN': 'zh_CN', 'ja': 'ja_JP'}[language],
                 language_label=tr('Language', language), language_links=''.join(links),
                 alternates='\n  '.join(alternates),
                 language_icon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 5h12M7 2v3m-2 3 6 6M4 14l6-6 2-3m2 17 5-12 5 12m-8-4h6"/></svg>')
